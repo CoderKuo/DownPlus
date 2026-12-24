@@ -217,6 +217,38 @@ func TestStalledRangeOnlyRequeuesUnwrittenSuffix(t *testing.T) {
 	issue(t, context.Cause(ctx), "conflict")
 }
 
+// A busy runner can be slower than the configured limit. Exercise the actual
+// scheduler and its published decision with two known samples, not wall time.
+func TestAdaptiveSharedLimitDecision(t *testing.T) {
+	now := time.Unix(1000, 0)
+	c := engine.NewTransferControl(0)
+	s := &session{
+		control: c, total: 12 << 20, connections: 2,
+		limits: limiter.Pair{Global: limiter.New(3 << 20), Task: limiter.New(10 << 20)},
+	}
+	worker, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	prefix := &flight{prefix: true, open: true, part: interval{0, 4 << 20}}
+	ranged := &flight{open: true, part: interval{4 << 20, 8 << 20}, cancel: cancel}
+	pool := segmentPool{
+		s: s, automatic: true, window: newWindow(now, 0, s.workerCount(), true),
+		live: map[*flight]bool{prefix: true, ranged: true},
+	}
+	sample := func(downloaded int64) engine.TransferStats {
+		now = now.Add(2 * time.Second)
+		s.count = downloaded
+		pool.reschedule(now)
+		pool.snapshot()
+		return c.Stats()
+	}
+	if stats := sample(4 << 20); stats.Decision != "steady" || stats.Target != 2 || worker.Err() != nil {
+		t.Fatalf("below the shared limit (2 MiB/s): %+v", stats)
+	}
+	if stats := sample(10 << 20); stats.Decision != "limited" || stats.Target != 1 || worker.Err() == nil || prefix.retiring {
+		t.Fatalf("at the shared limit (3 MiB/s): %+v", stats)
+	}
+}
+
 func TestAdaptiveSharedLimitOnLoopback(t *testing.T) {
 	data := bytes.Repeat([]byte{0x37}, 12<<20)
 	address, _ := server(t, data, `"a"`)
@@ -228,18 +260,15 @@ func TestAdaptiveSharedLimitOnLoopback(t *testing.T) {
 	global := limiter.New(3 << 20)
 	local := limiter.New(10 << 20)
 	start := time.Now()
-	limited := false
+	peak := 0
 	err = New().Run(t.Context(), engine.PreparedTask{Task: job, Control: c, GlobalLimit: global, TaskLimit: local}, func(p engine.Progress) error {
-		if p.Connections > 2 {
-			t.Errorf("unexpected expansion %d", p.Connections)
-		}
-		if c.Stats().Decision == "limited" && c.Stats().Target == 1 {
-			limited = true
-		}
+		peak = max(peak, p.Connections)
 		return nil
 	})
-	if err != nil || !limited || time.Since(start) < 3600*time.Millisecond {
-		t.Fatalf("limit: %v, elapsed=%s, %+v", err, time.Since(start), c.Stats())
+	elapsed, stats := time.Since(start), c.Stats()
+	// Both connections must share the cap. Slower transfers need not saturate it.
+	if err != nil || peak != 2 || stats.Mode != "segmented" || stats.Synced != int64(len(data)) || elapsed < 3600*time.Millisecond {
+		t.Fatalf("limit: %v, elapsed=%s, peak=%d, %+v", err, elapsed, peak, stats)
 	}
 	checkFile(t, job.Path(), data)
 }

@@ -26,8 +26,10 @@ func TestPortableProfileMovesWithExecutable(t *testing.T) {
 	must(err)
 	ordinary, err := chooseProfile(version, []string{"https://example.test/--portable"})
 	must(err)
-	if ordinary.portable || ordinary.dir == p.dir || ordinary.instance == p.instance || filepath.Dir(p.dir) != old {
-		t.Fatalf("unexpected paths: %+v %+v", ordinary, p)
+	wantParent, err := filepath.EvalSymlinks(old)
+	must(err)
+	if !p.portable || ordinary.portable || ordinary.dir == p.dir || ordinary.instance == p.instance || filepath.Dir(p.dir) != wantParent {
+		t.Fatalf("unexpected profiles: ordinary=%+v portable=%+v; want portable parent %q", ordinary, p, wantParent)
 	}
 	if args := launchArguments([]string{"--portable", "https://example.test/"}, true); len(args) != 1 || args[0] != "https://example.test/" {
 		t.Fatal(args)

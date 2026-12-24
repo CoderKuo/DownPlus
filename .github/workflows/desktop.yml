@@ -72,6 +72,10 @@ jobs:
       matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    env:
+      # Match task package for every Go invocation, including the installer test.
+      # Windows ARM runners may have an x64-only GCC on PATH.
+      CGO_ENABLED: ${{ startsWith(matrix.target, 'windows-') && '0' || '1' }}
     steps:
       - uses: actions/checkout@v6
         with:

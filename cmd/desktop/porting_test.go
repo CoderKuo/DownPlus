@@ -43,14 +43,19 @@ func TestPortingDesktopLifecycle(t *testing.T) {
 		t.Fatal("accepted arbitrary id")
 	}
 	folder := t.TempDir()
+	// The watcher stores the resolved path, including the on-disk case on Windows.
+	wantFolder, err := filepath.EvalSymlinks(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := s.porting.watch.Configure(folder, true); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.EnableWatchFolder(false); err != nil {
 		t.Fatal(err)
 	}
-	if state, err := s.WatchFolderStatus(); err != nil || state.Enabled || state.Directory != folder {
-		t.Fatal(state, err)
+	if state, err := s.WatchFolderStatus(); err != nil || state.Enabled || state.Directory != wantFolder {
+		t.Fatalf("watch status after disabling: %+v, err=%v; want directory %q", state, err, wantFolder)
 	}
 	if !strings.Contains(s.portingError(porting.ErrPrivate).Error(), "credentials") {
 		t.Fatal("missing English error")
