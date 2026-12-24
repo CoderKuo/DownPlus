@@ -1,0 +1,167 @@
+name: Desktop verification
+run-name: Desktop build · ${{ inputs.target || 'all' }} · ${{ github.ref_name }}
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 构建目标（all 为全部平台）
+        type: choice
+        default: all
+        required: true
+        options:
+          - all
+          - windows-amd64
+          - windows-arm64
+          - darwin-amd64
+          - darwin-arm64
+          - linux-amd64
+          - linux-arm64
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ inputs.target || 'all' }}
+  cancel-in-progress: true
+
+env:
+  GOSUMDB: sum.golang.org
+  GOTOOLCHAIN: go1.26.3
+  CI: 'true'
+
+jobs:
+  targets:
+    name: Select native runners
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      # Filter before allocating the platform runners. Never use an input as a runner label.
+      - id: select
+        env:
+          TARGET: ${{ inputs.target || 'all' }}
+        shell: python3 {0}
+        run: |
+          import json, os
+
+          runners = {
+              'windows-amd64': 'windows-2022',
+              'windows-arm64': 'windows-11-arm',
+              'darwin-amd64': 'macos-15-intel',
+              'darwin-arm64': 'macos-15',
+              'linux-amd64': 'ubuntu-24.04',
+              'linux-arm64': 'ubuntu-24.04-arm',
+          }
+          selected = os.environ['TARGET']
+          jobs = [{'target': target, 'runner': runner} for target, runner in runners.items()
+                  if selected in ('all', target)]
+          if not jobs:
+              raise SystemExit('Unknown build target')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print('matrix=' + json.dumps({'include': jobs}), file=output)
+
+  native:
+    name: Build · ${{ matrix.target }}
+    needs: targets
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.3'
+          cache-dependency-path: go.sum
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.0'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - uses: go-task/setup-task@v2
+        with:
+          version: '3.42.1'
+      - name: Native Wails dependencies (GTK 4)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libx11-dev dpkg-dev
+      - name: Check for the native installer compiler
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installed = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if (-not $installed -and
+              -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -and
+              -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe") -and
+              -not (Test-Path "${env:ProgramFiles}\Inno Setup 7\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 --yes --no-progress
+          }
+      - run: task deps
+      - name: Build desktop, daemon, CLI and unsigned installer
+        run: task package
+      - name: Verify native binaries and locate the installer
+        id: package
+        shell: node {0}
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const { TARGET, GITHUB_OUTPUT } = process.env;
+          const { version } = JSON.parse(fs.readFileSync('frontend/package.json', 'utf8'));
+          if (!/^\d+\.\d+\.\d+(-dev\.\d+)?$/.test(version)) throw Error('Invalid version');
+          const os = TARGET.split('-')[0];
+          const ext = { windows: 'exe', darwin: 'pkg', linux: 'deb' }[os];
+          const base = `build/bin/v${version}`;
+          for (const [cmd, name] of Object.entries({ desktop: 'DownPlus', daemon: 'downplus-daemon', cli: 'downplus-cli' })) {
+            const file = `${base}/${TARGET}/native/${name}${os === 'windows' ? '.exe' : ''}`;
+            const info = JSON.parse(execFileSync('go', ['version', '-m', '-json', file], { encoding: 'utf8' }));
+            const flags = Object.fromEntries(info.Settings.map(({ Key, Value }) => [Key, Value]));
+            if (info.Path !== `downplus/cmd/${cmd}` || `${flags.GOOS}-${flags.GOARCH}` !== TARGET) {
+              throw Error(`Wrong binary or target: ${file}`);
+            }
+            console.log(`Verified ${file}`);
+          }
+          const installer = `${base}/packages/native/DownPlus-${version}-${TARGET}.${ext}`;
+          for (const file of [installer, installer + '.sha256']) {
+            if (!fs.lstatSync(file).isFile()) throw Error(`Invalid artifact: ${file}`);
+          }
+          fs.appendFileSync(GITHUB_OUTPUT, `version=${version}\ninstaller=${installer}\n`);
+      - run: task test:go
+      - name: Static checks and web tests
+        if: matrix.target == 'linux-amd64'
+        run: |
+          task lint
+          task test:web
+          pnpm --dir frontend exec playwright install --with-deps chromium
+          task test:e2e
+      - name: Verify installer SHA-256 and stage a mock update without installation
+        env:
+          DOWNPLUS_NATIVE_STAGE: '1'
+          VERSION: ${{ steps.package.outputs.version }}
+        shell: bash
+        run: go test -mod=readonly -ldflags "-X downplus/internal/update.Version=$VERSION" -run '^TestNativePackageStage$' -timeout=120s -count=1 -v ./internal/update
+      - name: Smoke test isolated daemon and CLI
+        if: runner.os == 'Linux'
+        run: python3 -B build/daemon_smoke.py
+      - name: Upload ${{ matrix.target }} installer and checksum
+        uses: actions/upload-artifact@v6
+        with:
+          name: DownPlus-dev-${{ matrix.target }}
+          path: |
+            ${{ steps.package.outputs.installer }}
+            ${{ steps.package.outputs.installer }}.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

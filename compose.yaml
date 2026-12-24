@@ -1,0 +1,48 @@
+# NAS: pre-create disjoint state (0700) and downloads directories for this UID.
+# Config is a read-only directory containing tls.crt, tls.key and access.token
+# (64 hex digits, 0600). Keep all three mounts outside the build context.
+services:
+  downplus:
+    build:
+      context: .
+    user: "${DOWNPLUS_UID:-10001}:${DOWNPLUS_GID:-10001}"
+    command:
+      - -remote
+      - -listen
+      - 0.0.0.0:17890
+      - -origin
+      - "${DOWNPLUS_ORIGIN:?set HTTPS origin including external port}"
+      - -data-dir
+      - /data
+      - -downloads
+      - /downloads
+      - -token-file
+      - /config/access.token
+      - -tls-cert
+      - /config/tls.crt
+      - -tls-key
+      - /config/tls.key
+    ports:
+      - "${DOWNPLUS_BIND:-127.0.0.1}:17890:17890"
+    volumes:
+      - type: bind
+        source: "${DOWNPLUS_DATA:?set private state directory}"
+        target: /data
+        bind: { create_host_path: false }
+      - type: bind
+        source: "${DOWNPLUS_DOWNLOADS:?set downloads directory}"
+        target: /downloads
+        bind: { create_host_path: false }
+      - type: bind
+        source: "${DOWNPLUS_CONFIG:?set TLS and token directory}"
+        target: /config
+        read_only: true
+        bind: { create_host_path: false }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    restart: unless-stopped
+    stop_grace_period: 30s

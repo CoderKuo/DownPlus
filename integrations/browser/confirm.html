@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>发送至 DownPlus</title>
+  <link rel="icon" type="image/png" href="icon-32.png">
+  <link rel="stylesheet" href="confirm.css">
+  <script src="confirm.js" type="module"></script>
+</head>
+<body>
+  <header><img src="icon-48.png" width="24" height="24" alt="">DownPlus<span>127.0.0.1:17890</span></header>
+  <main>
+    <h1>发送到本机下载服务？</h1>
+    <p id="host"></p>
+    <p>仅发送所选文件的完整链接（含查询参数）。不附带来源页面、浏览器登录信息或 Cookie。</p>
+    <form autocomplete="off">
+      <label for="token">浏览器专用令牌</label>
+      <input id="token" autocomplete="off" type="password" placeholder="64 位十六进制 · 不保存" required pattern="[a-fA-F0-9]{64}" maxlength="64" autofocus>
+      <p id="result" role="status">请在守护进程启动时指定 -browser-token-file。</p>
+      <div><button id="cancel" type="button">取消</button><button id="send" disabled>确认发送</button></div>
+    </form>
+  </main>
+</body>
+</html>

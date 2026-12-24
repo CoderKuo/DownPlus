@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Down+ · Phone link</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#101a1d; color:#eff6ef; font:16px/1.55 'Avenir Next','Segoe UI','PingFang SC',sans-serif }
+    main { max-width:510px; margin:auto; padding:28px 20px 60px }
+    header,li { display:flex; align-items:center; justify-content:space-between; gap:12px }
+    header { color:#acd78a; font-weight:700; letter-spacing:.09em }
+    header svg { width:26px; height:26px; vertical-align:middle; margin-right:8px }
+    time,#code { font:700 17px/1.4 'SFMono-Regular',Consolas,monospace }
+    #code { display:block; font-size:34px; letter-spacing:.18em; text-align:center; color:#acd78a }
+    #code:empty { display:none }
+    h1 { font-size:27px; margin:20px 0 6px }
+    p { color:#c2d3ca; font-size:14px; margin:8px 0; overflow-wrap:anywhere }
+    .warn { color:#ffd28b }
+    #status { position:sticky; top:0; background:#101a1d; padding:10px 0; z-index:1 }
+    section { margin-top:14px; padding:16px; border:1px solid #456257; border-radius:12px; background:#172623 }
+    h2 { font-size:17px; margin:0 0 10px }
+    button { min-height:44px; font:inherit; padding:10px 14px; border:0; border-radius:8px; background:#a4d27e; color:#132017; font-weight:650 }
+    :focus-visible { outline:2px solid #ffd28b; outline-offset:3px }
+    button:disabled { opacity:.5 }
+    input,textarea { display:block; width:100%; padding:10px; margin:6px 0 10px; font:inherit; color:inherit; border:1px solid #597d6e; background:#101a1d; border-radius:7px }
+    label { display:block; margin-top:14px; font-size:14px }
+    ul { list-style:none; padding:0; margin:0 }
+    li { padding:12px 0; border-top:1px solid #456257; font-size:14px; font-variant-numeric:tabular-nums }
+    li button { flex-shrink:0 }
+    li:last-child { padding-bottom:0 }
+    .task { min-width:0; flex:1 }
+    .task strong { color:#acd78a; margin-right:8px; font-family:'SFMono-Regular',Consolas,monospace }
+    .task b { float:right; margin-left:4px }
+    .task small { display:block; color:#c2d3ca; overflow-wrap:anywhere; clear:both }
+    progress:not([hidden]) { display:block; width:100%; height:6px; margin:6px 0; accent-color:#acd78a; clear:both }
+    .section-title { display:flex; gap:8px; align-items:center; justify-content:space-between }
+    .section-title h2 { margin:0 }
+    .light { background:transparent; color:#acd78a; border:1px solid #597d6e }
+    #refresh { padding:6px 10px; font-size:14px }
+    #listError { color:#ffd28b }
+    #add { width:100% }
+  </style>
+</head>
+<body>
+  <main>
+    <header><span><!-- downplus-logo -->DOWN+ / LAN</span><time id="clock"></time></header>
+    <h1 data-en="Phone link">手机互联</h1>
+    <p class="warn" data-en="Trusted LAN only. HTTP is not encrypted. Never send sensitive information.">仅限同一可信局域网。HTTP 未加密，请勿发送敏感信息。</p>
+    <p id="status" role="status" data-en="Connecting…">正在连接…</p>
+    <strong id="code"></strong>
+    <noscript>请启用 JavaScript / Enable JavaScript</noscript>
+    <section id="handoff" hidden>
+      <h2 data-en="New download">新建下载任务</h2>
+      <label for="url" data-en="Public HTTPS file URL without credentials, query or fragment">公开 HTTPS 文件链接，不含账号、查询参数或片段</label>
+      <input id="url" type="url" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://example.org/file.zip">
+      <p data-en="After approval, the task stays paused in the default folder. Only same-origin redirects are allowed.">电脑确认后添加到默认目录并保持暂停，仅允许同源重定向。</p>
+      <button data-submit id="add" data-en="Request new download">请求新建下载</button>
+    </section>
+    <section id="tasks" hidden>
+      <div class="section-title">
+        <h2 data-en="Download progress">下载进度</h2>
+        <button class="light" id="refresh" data-en="Refresh tasks">刷新任务</button>
+      </div>
+      <p data-en="Up to 100 active, queued or paused tasks. Updates every 5 seconds. Check numbers and names on the computer.">最多显示 100 个活动、排队或暂停的任务，每 5 秒更新。请在电脑核对编号和文件名。</p>
+      <p id="readOnly" hidden data-en="View only. Pause and resume are not enabled.">仅可查看，未授权暂停或恢复。</p>
+      <p id="listError" role="alert" hidden data-en="Task list unavailable. Refresh to try again.">任务列表暂不可用，请刷新重试。</p>
+      <p id="empty" hidden data-en="No active, queued or paused downloads.">暂无活动、排队或暂停的下载。</p>
+      <ul id="list"></ul>
+      <template id="row">
+        <li>
+          <div class="task">
+            <strong></strong><span></span><b></b>
+            <progress max="100" aria-hidden="true"></progress>
+            <small></small>
+          </div>
+          <button data-submit hidden></button>
+        </li>
+      </template>
+    </section>
+    <section id="clipboard" hidden>
+      <h2 data-en="Text clipboard">文本剪贴板</h2>
+      <label for="text" data-en="Paste or type text, up to 2 KiB">粘贴或输入文本，最多 2 KiB</label>
+      <textarea id="text" maxlength="2048" autocomplete="off" spellcheck="false"></textarea>
+      <button data-submit id="send" data-en="Send to computer">发送到电脑</button>
+      <button id="receive" class="light" disabled data-en="Receive text">接收文本</button>
+      <div id="inbox" hidden>
+        <label for="received" data-en="From computer">来自电脑</label>
+        <textarea id="received" readonly dir="auto"></textarea>
+        <button id="copy" data-en="Copy text">复制文本</button>
+      </div>
+    </section>
+    <section id="config" hidden>
+      <h2 data-en="Sync settings">配置同步</h2>
+      <p data-en="Propose one value at a time. Each change needs desktop approval.">每次提交一个值，电脑逐条确认后生效。</p>
+      <label for="concurrency" data-en="Concurrent downloads (1–16)">最大并发任务数（1–16）</label>
+      <input id="concurrency" inputmode="numeric" maxlength="2" autocomplete="off">
+      <button data-submit id="syncConcurrency" data-en="Sync concurrency">同步并发数</button>
+      <label for="speedLimit" data-en="Global limit in KiB/s (0 for unlimited)">全局限速（KiB/s，0 不限速）</label>
+      <input id="speedLimit" inputmode="numeric" maxlength="8" autocomplete="off">
+      <button data-submit id="syncSpeed" data-en="Sync global limit">同步全局限速</button>
+    </section>
+  </main>
+  <script>
+    (() => {
+      'use strict'
+      const el = id => document.getElementById(id)
+      const zh = navigator.language.toLowerCase().startsWith('zh')
+      const text = (cn,en) => zh ? cn : en
+      const say = (cn,en) => { el('status').textContent = text(cn,en) }
+      if (!zh) {
+        document.documentElement.lang = 'en'
+        document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset.en })
+      }
+      let key = '', timer, deadline, ended = false, paired = false, polling = false
+      let submitting = false, pending = false, lastResult = '', lastKind = ''
+      let canControl = false, nextRefresh = 0
+      function end() {
+        ended = true
+        key = ''
+        clearInterval(timer)
+        el('code').textContent = el('clock').textContent = ''
+        document.querySelectorAll('section').forEach(node => { node.hidden = true })
+        document.querySelectorAll('textarea,input').forEach(node => { node.value = '' })
+        el('list').replaceChildren()
+        say('连接已结束或配对码无效，请在电脑重新开启。','Link ended or code invalid. Start a new link on the computer.')
+      }
+      window.addEventListener('pagehide',end)
+      async function api(path, data) {
+        const headers = { Authorization:'Bearer '+key }
+        if (data) headers['Content-Type'] = 'application/json'
+        const response = await fetch(path,{method:'POST',credentials:'omit',redirect:'error',headers,body:JSON.stringify(data)})
+        if (response.status === 403 || response.status === 410) end()
+        if (!response.ok || ended) throw Object.assign(Error(), {status:response.status})
+        const result = await response.json()
+        if (ended) throw Error()
+        return result
+      }
+      function controls() {
+        document.querySelectorAll('[data-submit]').forEach(node => { node.disabled = pending || submitting })
+      }
+      async function request(data, input) {
+        if (!paired || pending || submitting || ended) return
+        submitting = true
+        controls()
+        try {
+          await api('/request', data)
+          pending = true
+          lastKind = data.kind
+          lastResult = 'pending'
+          if (input) input.value = ''
+          say('等待电脑确认，最多 1 分钟。','Waiting for desktop approval for up to one minute.')
+        } catch (err) {
+          if (ended) return
+          if (err.status === 400 && data.ticket) {
+            say('任务已变化，请核对更新后的列表。','Task changed. Check the updated list.')
+            void tasks()
+          } else if (err.status === 400 && data.kind === 'handoff') {
+            say('请检查公开 HTTPS 文件链接。','Check the public HTTPS file URL.')
+          } else say('未能提交，请检查输入和待确认请求。','Could not submit. Check the input and outstanding requests.')
+        } finally { submitting = false; controls() }
+      }
+      const names = {paused:text('已暂停','Paused'),pausing:text('暂停中','Pausing'),queued:text('排队中','Queued'),
+        connecting:text('连接中','Connecting'),downloading:text('下载中','Downloading')}
+      function bytes(value) {
+        const units = ['B','KiB','MiB','GiB','TiB','PiB']
+        let i = 0
+        while (value >= 1024 && i < units.length-1) { value /= 1024; i++ }
+        return Number(value.toFixed(i ? 1 : 0))+' '+units[i]
+      }
+      function renderTasks(items) {
+        // Update rows in place so progress refreshes do not steal keyboard focus.
+        const list = el('list')
+        const old = new Map(Array.from(list.children, row => [Number(row.dataset.number), row]))
+        items.forEach((task,index) => {
+          const row = old.get(task.number) || el('row').content.firstElementChild.cloneNode(true)
+          old.delete(task.number)
+          row.dataset.number = task.number
+          const info = row.querySelector('.task'), bar = row.querySelector('progress'), button = row.querySelector('button')
+          info.id = 'task-'+task.number
+          info.querySelector('strong').textContent = '#'+String(task.number).padStart(2,'0')
+          info.querySelector('span').textContent = names[task.status]
+          const known = task.total > 0
+          bar.hidden = !known
+          bar.value = known ? Math.min(100,Math.max(0,Math.floor(task.downloaded/task.total*100))) : 0
+          info.querySelector('b').textContent = known ? bar.value+'%' : ''
+          const size = task.total < 0 ? text('未知大小','Unknown size') : bytes(task.total)
+          info.querySelector('small').textContent = bytes(task.downloaded)+' / '+size+(task.speed > 0 ? ' · '+bytes(task.speed)+'/s' : '')
+          const resume = task.status === 'paused'
+          button.hidden = !canControl || !task.id
+          button.setAttribute('aria-describedby',info.id)
+          button.textContent = resume ? text('恢复','Resume') : text('暂停','Pause')
+          button.onclick = button.hidden ? null : () => request({kind:resume?'resume':'pause',ticket:task.id})
+          if (list.children[index] !== row) list.insertBefore(row,list.children[index] || null)
+        })
+        old.forEach(row => row.remove())
+        el('empty').hidden = items.length !== 0
+        el('listError').hidden = true
+        controls()
+      }
+      async function tasks() {
+        if (ended || !paired || el('tasks').hidden || el('refresh').disabled) return
+        el('refresh').disabled = true
+        nextRefresh = Date.now()+5000
+        try {
+          const items = await api('/tasks')
+          if (!ended) renderTasks(items)
+        } catch {
+          el('list').replaceChildren()
+          el('empty').hidden = true
+          el('listError').hidden = false
+        } finally { el('refresh').disabled = false }
+      }
+      async function poll() {
+        if (ended) return
+        const left = Math.ceil((deadline-Date.now())/1000)
+        if (left <= 0) return end()
+        el('clock').textContent = Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+        if (polling || submitting) return
+        polling = true
+        try {
+          const previous = lastResult
+          const state = await api('/state')
+          if (!state.approved || submitting || previous !== lastResult) return
+          if (!paired) {
+            paired = true
+            canControl = state.permissions.tasks && state.permissions.control
+            el('readOnly').hidden = Boolean(canControl)
+            el('code').textContent = ''
+            for (const id of ['tasks','clipboard','handoff','config']) el(id).hidden = !state.permissions[id]
+            say('手机已配对。操作请求需电脑逐条确认，请勿刷新页面。','Paired. Each request needs desktop approval. Do not reload.')
+          }
+          el('receive').disabled = !state.hasText
+          if (lastResult !== state.result) {
+            lastResult = state.result
+            pending = ['pending','applying'].includes(state.result)
+            controls()
+            if (state.result === 'done') {
+              if (lastKind === 'handoff') say('电脑已新建下载任务并保持暂停。','Download added on the computer and left paused.')
+              else say('已在电脑确认并执行。','Approved and applied on the computer.')
+            } else if (state.result === 'denied') say('电脑已拒绝。','Declined on the computer.')
+            else if (state.result === 'expired') say('请求已过期。','Request expired.')
+            else if (state.result === 'failed') say('未能执行，请在电脑检查。','Could not apply. Check the computer.')
+            if (!pending) nextRefresh = 0
+          }
+          if (state.permissions.tasks && !document.hidden && Date.now() >= nextRefresh) void tasks()
+        } catch { end() }
+        finally { polling = false }
+      }
+      el('refresh').onclick = tasks
+      el('send').onclick = () => {
+        const input = el('text')
+        if (!input.value.trim() || new TextEncoder().encode(input.value).length > 2048) return say('请输入不超过 2 KiB 的文本。','Enter text up to 2 KiB.')
+        request({kind:'clipboard',text:input.value},input)
+      }
+      el('receive').onclick = async () => {
+        el('receive').disabled = true
+        try {
+          const data = await api('/clipboard')
+          if (data.text) { el('received').value = data.text; el('inbox').hidden = false }
+        } catch { if (!ended) say('接收失败。','Could not receive text.') }
+      }
+      el('copy').onclick = () => {
+        const input = el('received')
+        input.focus(); input.select(); input.setSelectionRange(0,input.value.length)
+        // Clipboard API is unavailable in many HTTP mobile browsers. Keep the
+        // selection available for native copy if gesture-based copy fails.
+        try { if (document.execCommand('copy')) return say('已复制文本。','Text copied.') } catch {}
+        say('请长按所选文本复制。','Press and hold the selection to copy.')
+      }
+      el('add').onclick = () => {
+        const input = el('url'), url = input.value.trim()
+        if (!input.checkValidity() || !url.startsWith('https://') || /[?#@%\\\s]/.test(url)) return say('请检查公开 HTTPS 文件链接。','Check the public HTTPS file URL.')
+        request({kind:'handoff',url},input)
+      }
+      function config(kind,min,max,multiplier) {
+        const input = el(kind), n = Number(input.value)
+        if (!/^\d+$/.test(input.value) || n<min || n>max) return say('请输入有效的整数。','Enter a valid integer.')
+        request({kind,value:n*multiplier},input)
+      }
+      el('syncConcurrency').onclick = () => config('concurrency',1,16,1)
+      el('syncSpeed').onclick = () => config('speedLimit',0,10485760,1024)
+      async function connect() {
+        key = location.hash.slice(1)
+        history.replaceState(null,'','/')
+        if (!key) return end()
+        const data = await api('/pair')
+        key = data.key
+        deadline = Date.now()+data.seconds*1000
+        el('code').textContent = data.code
+        say('请在电脑核对代码并选择本次权限。','Compare this code and choose permissions on the computer.')
+        timer = setInterval(poll,1000)
+        await poll()
+      }
+      connect().catch(end)
+    })()
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+.aftercare-panel {
+  --inset: var(--center-gap, 22px);
+  container-type: inline-size;
+  padding: 22px var(--inset) 32px;
+}
+.aftercare-stage { position: relative; padding: 0 0 24px 46px; }
+.aftercare-stage + .aftercare-stage { padding-top: 18px; }
+.aftercare-stage:first-of-type::before {
+  content: ''; position: absolute; left: 16px; top: 40px; bottom: -10px;
+  border-left: 1px dashed var(--control);
+}
+.aftercare-stage-icon {
+  box-sizing: content-box; position: absolute; left: 0; padding: 7px; border-radius: 50%;
+  color: var(--brand); background: var(--selected);
+}
+.aftercare-stage header, .aftercare-waiting, .aftercare-error {
+  display: flex; align-items: center; justify-content: space-between; min-height: 34px; gap: 10px;
+}
+.aftercare-stage h2 { font-size: 15px; font-weight: 600; }
+.aftercare-stage p, .aftercare-stage details, .aftercare-scope, .aftercare-formats, .aftercare-waiting span {
+  color: var(--muted); font-size: 12px; line-height: 1.65; user-select: text;
+}
+.aftercare-stage details { padding-top: 12px; }
+.aftercare-stage summary { cursor: pointer; color: var(--secondary); width: fit-content; }
+.aftercare-stage summary:hover { color: var(--brand); }
+.aftercare-stage details p { margin-top: 6px; }
+.aftercare-stage code { color: var(--secondary); }
+.aftercare-formats {
+  display: grid; grid-template-columns: auto 1fr auto minmax(0, 3fr); align-items: baseline; gap: 8px 14px;
+  padding: 12px 0; margin-top: 8px; border-block: 1px solid var(--rule);
+}
+.aftercare-formats strong { color: var(--foreground); font-weight: 600; }
+.aftercare-formats .aftercare-warning, .aftercare-stage p[data-warning=true] { color: var(--warning); }
+.aftercare-stage .aftercare-report {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; padding: 9px 12px; margin-top: 12px;
+  border-radius: 6px; background: var(--rail); color: var(--secondary);
+}
+.aftercare-report bdi { color: var(--foreground); overflow-wrap: anywhere; font-weight: 500; }
+.aftercare-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 10px; }
+.aftercare-actions button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 6px; border: 1px solid var(--line); border-radius: 7px; color: var(--secondary);
+  transition: border-color .14s ease-out, background .14s ease-out;
+}
+.aftercare-actions button:enabled:hover { background: var(--hover); border-color: var(--control); }
+.aftercare-actions button[aria-pressed=true] {
+  opacity: 1; color: var(--brand); background: var(--selected-row); border-color: var(--brand);
+}
+.aftercare-selected { position: absolute; top: 3px; right: 3px; }
+.aftercare-waiting span { color: var(--brand); }
+.aftercare-error { justify-content: flex-start; color: var(--danger); padding: 10px 16px; }
+.dialog-overlay.aftercare-scrim { z-index: 100; }
+.dialog.aftercare-countdown { z-index: 101; width: min(378px, 92vw); }
+.aftercare-countdown .dialog-body { display: flex; align-items: center; gap: 22px; padding-block: 24px; }
+.aftercare-countdown h3 { font-size: 20px; font-weight: 600; }
+.aftercare-countdown p { margin-bottom: 3px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.aftercare-dial { position: relative; width: 76px; height: 76px; display: grid; place-items: center; }
+.aftercare-dial svg { position: absolute; inset: 0; color: var(--warning); transform: rotate(-90deg); }
+.aftercare-dial strong { font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 600; }
+@container (max-width: 610px) {
+  .aftercare-actions { grid-template-columns: repeat(2, 1fr); }
+  .aftercare-formats { grid-template-columns: auto 1fr; }
+  .aftercare-stage header { flex-wrap: wrap; gap: 4px; }
+}

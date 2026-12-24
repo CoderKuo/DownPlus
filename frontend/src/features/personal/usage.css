@@ -1,0 +1,22 @@
+.usage-analysis { padding: 18px 0; border-bottom: 1px solid var(--rule); font-size: 12px; }
+.usage-analysis h3, .usage-controls.field, .usage-total, .usage-large { display: flex; align-items: center; gap: 9px; }
+.usage-analysis h3 { font-size: 14px; font-weight: 650; }
+.usage-analysis p { line-height: 1.65; margin-block: 5px; }
+.usage-analysis p:not(.text-danger), .usage-analysis small, .usage-total span { color: var(--muted); }
+.usage-controls.field { flex-direction: row; padding-top: 6px; }
+.usage-controls.field .select-trigger { height: 32px; flex: 1; min-width: 0; font-size: 12px; }
+.usage-total { margin-block: 13px 6px; flex-wrap: wrap; }
+.usage-total strong { font-size: 20px; letter-spacing: -.035em; }
+.usage-total span { margin-left: auto; }
+.usage-chart { display: flex; width: 100%; height: 16px; background: var(--rail); overflow: hidden; border-radius: 4px; margin-block: 10px 14px; }
+.usage-key { display: grid; gap: 6px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); }
+.usage-key > div { display: flex; align-items: center; gap: 6px; }
+.usage-key i { width: 8px; height: 8px; border-radius: 2px; }
+.usage-key strong { margin-left: auto; }
+.usage-analysis small { font-size: 11px; }
+.usage-key small:last-child { text-align: right; min-width: 42px; }
+.usage-result details { margin-top: 12px; }
+.usage-result summary { color: var(--brand); cursor: pointer; }
+.usage-large { padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.usage-large span { flex: 1; min-width: 0; user-select: text; }
+.usage-large strong { width: 78px; text-align: right; }

@@ -1,0 +1,49 @@
+.desk-actions, .desk-tabs, .desk-tabs > div, .desk-row, .desk-query, .desk-bottom, .desk-options > button, .desk-sidebar-title, .queue-estimate {
+  display: flex; align-items: center;
+}
+.desk-actions { gap: 3px; margin-left: auto; padding-right: 8px; }
+.desk-actions + .compact-controls { margin-left: 0; }
+.desk-actions button, .desk-options > button { position: relative; }
+.desk-actions [aria-pressed=true], .desk-row button[aria-pressed=true], .desk-sidebar-title button:hover { color: var(--brand); background: var(--selected); }
+.desk-actions [data-unread=true]::after, .desk-options [data-unread=true]::after {
+  content: ''; position: absolute; width: 6px; height: 6px; background: var(--brand); border-radius: 50%; right: 4px; top: 3px;
+}
+.desk-sidebar-title { justify-content: space-between; }
+.desk-sidebar-title button { padding: 3px; border-radius: 4px; }
+.desk-pins { padding-bottom: 5px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.desk-tabs { flex: none; overflow-x: auto; gap: 6px; padding: 4px 14px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--subtle); }
+.desk-tabs > div { flex: none; color: var(--secondary); font-size: 12px; border-radius: 6px; }
+.desk-tabs > div > button:first-child { padding: 5px 9px; }
+.desk-tabs > div > .button { width: 22px; height: 22px; margin-right: 3px; }
+.desk-tabs > div:hover, .desk-options > button:hover { background: var(--hover); }
+.desk-tabs > div[data-active=true] { color: var(--brand); background: var(--background); box-shadow: var(--segmented-shadow); font-weight: 600; }
+.desk-panel.dialog { display: flex; flex-direction: column; width: min(560px, 94vw); max-height: min(610px, 88dvh); }
+.desk-panel > :not(.desk-options) { flex: none; }
+.desk-options { min-height: 0; overflow: auto; padding: 8px; scroll-padding-block: 8px; }
+.desk-options > p { color: var(--muted); margin: 15px 12px; line-height: 1.6; }
+.desk-query { margin: 12px 15px 2px; gap: 9px; padding: 10px; color: var(--muted); border-radius: 7px; border: 1px solid var(--line); }
+.desk-query:focus-within { border-color: var(--brand); }
+.desk-query input { flex: 1; outline: none; color: var(--foreground); }
+.desk-options > button, .desk-row { width: 100%; padding: 6px 13px; min-height: 40px; gap: 9px; text-align: left; border-radius: 6px; }
+.desk-options > button[aria-selected=true] { background: var(--selected); color: var(--brand); }
+.desk-row { border-radius: 0; border-bottom: 1px solid var(--rule); }
+.desk-row label { display: flex; align-items: center; flex: 1; gap: 9px; }
+.desk-row input { accent-color: var(--brand); }
+.desk-options > button > :is(time, kbd), .desk-key { margin-left: auto; color: var(--muted); flex: none; }
+.desk-options > button > span:not(.truncate), .desk-options time { font-size: 12px; white-space: nowrap; }
+.desk-key { border-radius: 6px; background: var(--rail); border: 1px solid var(--line); padding: 5px 10px; min-width: 115px; text-align: center; }
+.desk-key:focus { border-color: var(--brand); color: var(--brand); }
+.desk-bottom { background: var(--subtle); padding: 10px 16px; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--rule); }
+.queue-estimate { gap: 5px; color: var(--secondary); white-space: nowrap; }
+.statusbar { white-space: nowrap; }
+@media (max-width: 1120px) {
+  .queue-estimate > span { display: none; }
+  .shell .statusbar { gap: 9px; padding-inline: 10px; }
+  .titlebar:not([data-mini=true]) .search { width: clamp(196px, calc(100vw - 696px), 300px); }
+  .desk-actions { gap: 0; padding-right: 3px; }
+}
+@media (max-width: 960px) {
+  .titlebar:not([data-mini=true]) .search { left: 45%; }
+  .statusbar:has(.queue-estimate) > span:not(.queue-estimate, :last-child) { display: none; }
+  .sidebar .create-button kbd { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
+}

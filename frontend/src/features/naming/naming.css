@@ -1,0 +1,40 @@
+.dialog[data-wide=true]:has(.batch-rename) { width: min(616px, 94vw); }
+.dialog[data-wide=true]:has(.naming-review) { width: min(556px, 94vw); }
+.naming-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+.naming-summary strong { font-weight: 600; }
+.naming-index, .rename-tokens code { font-family: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace; font-size: 11px; }
+.naming-index { color: var(--muted); font-variant-numeric: tabular-nums; }
+.duplicate-list, .rename-diff { border: 1px solid var(--line); border-radius: 7px; overflow-y: auto; overscroll-behavior: contain; }
+.duplicate-list { margin-top: 10px; max-height: 46dvh; }
+.duplicate-item { padding: 10px 12px; border-inline-start: 2px solid transparent; transition: background .15s, border-color .15s; }
+.duplicate-item + li, .rename-diff li + li { border-top: 1px solid var(--rule); }
+.duplicate-item[data-save=true] { border-inline-start-color: var(--brand); background: var(--selected-row); }
+.duplicate-item b, .naming-details p, .rename-diff li { user-select: text; }
+.duplicate-actions { display: flex; padding: 2px; border-radius: 6px; background: var(--hover); }
+.duplicate-actions .button { padding-inline: 11px; font-size: 12px; height: 24px; border-radius: 4px; }
+.duplicate-actions .button[aria-pressed=true] { background: var(--background); color: var(--brand); box-shadow: var(--segmented-shadow); font-weight: 600; }
+.naming-details { color: var(--secondary); font-size: 12px; margin-left: 20px; overflow-wrap: anywhere; }
+.naming-details .button, .naming-summary .button { height: 26px; padding-inline: 6px; gap: 4px; font-size: 12px; color: var(--brand); }
+.naming-details .field input { background: var(--background); height: 32px; }
+.rename-fields { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+.rename-fields .field { min-width: 0; gap: 5px; }
+.rename-fields input, .rename-fields .select-trigger { font-variant-numeric: tabular-nums; }
+.rename-tokens { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 4px; }
+.rename-tokens .button { height: 24px; padding-inline: 7px; gap: 5px; border-radius: 4px; background: var(--rail); font-size: 12px; }
+.rename-tokens code { color: var(--brand); }
+.rename-tokens .button:hover { color: var(--brand); background: var(--selected); }
+.rename-options { display: grid; gap: 12px; grid-template-columns: 1fr 1fr minmax(145px, 1.35fr); margin-top: 4px; }
+.rename-diff { max-height: clamp(130px, 29dvh, 320px); margin-top: 6px; }
+.rename-diff li { display: grid; align-items: center; gap: 10px; grid-template-columns: 22px minmax(0, 1fr) 14px minmax(0, 1.2fr); padding: 10px 12px; overflow-wrap: anywhere; }
+.rename-diff[aria-busy=true] { opacity: .55; }
+.rename-diff li:hover { background: var(--subtle); }
+.rename-from { color: var(--secondary); }
+.rename-to { display: grid; gap: 3px; font-weight: 500; color: var(--brand); }
+.rename-diff li[data-conflict=true] .rename-to { color: var(--foreground); }
+.naming-problem, .naming-failure { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--danger); }
+.naming-failure { flex-wrap: wrap; overflow-wrap: anywhere; margin-block: 6px; }
+@media (max-width: 480px) {
+  .rename-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rename-options .field:last-child { grid-column: span 2; }
+  .rename-diff li { gap: 5px; padding-inline: 6px; }
+}

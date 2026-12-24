@@ -1,0 +1,36 @@
+.fc-batch { margin-block: 14px 20px; font-size: 12px; }
+.fc-batch-tabs, .fc-batch-tools, .fc-batch-folder, .fc-batch-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fc-batch-tabs { gap: 2px; border-bottom: 1px solid var(--rule); }
+.fc-batch-tabs .button { border-radius: 6px 6px 0 0; height: 36px; }
+.fc-batch-tabs .button[aria-pressed=true] { color: var(--brand); background: var(--selected); box-shadow: inset 0 -2px currentColor; }
+.fc-batch-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 12px; }
+.fc-batch-panel > p, .fc-batch-footer > span { color: var(--fc-muted); line-height: 1.6; }
+.fc-batch-panel .filecare-error, .fc-batch-panel [role=alert] { margin: 0; color: var(--danger); }
+.fc-batch-folder > code { flex: 1; min-width: 120px; padding-inline: 6px; color: var(--secondary); user-select: text; overflow-wrap: anywhere; font-size: 11px; }
+.fc-batch-tools > input { flex: 1 1 12rem; min-width: 0; padding: 6px 10px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); }
+.fc-batch-list { max-height: min(44vh, 420px); overflow: auto; overscroll-behavior: contain; }
+.fc-batch-list:empty { display: none; }
+.fc-batch-list > label { padding-inline: 8px; cursor: pointer; color: var(--secondary); font-size: 11px; }
+.fc-batch-list > label:hover { background: var(--hover); }
+.fc-batch-list > label:has(:checked) { background: var(--selected); }
+.fc-batch-list input { accent-color: var(--brand); }
+.fc-batch-outcome { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, 31%); align-items: start; gap: 8px; padding: 10px 8px; border-bottom: 1px solid var(--rule); }
+.fc-batch-outcome small { user-select: text; }
+.fc-batch-outcome > span { color: var(--danger); text-align: end; font-size: 11px; overflow-wrap: anywhere; }
+.fc-batch-outcome > span[data-ok=true] { color: var(--brand); }
+.fc-batch-outcome .select-trigger { grid-column: 1/-1; max-width: 100%; }
+.fc-batch-footer { justify-content: flex-end; }
+.fc-batch-footer > span { margin-right: auto; }
+.fc-batch-confirm { max-height: 42vh; padding-right: 5px; overflow: auto; user-select: text; }
+.fc-batch-confirm svg { color: var(--brand); }
+@media (max-width: 620px) {
+  .fc-batch-tabs .button { padding-inline: 7px; }
+  .fc-batch-list .filecare-valid { flex-shrink: 1; max-width: 40%; }
+  .fc-batch-outcome { grid-template-columns: minmax(0, 1fr); }
+  .fc-batch-outcome > span { text-align: start; }
+}

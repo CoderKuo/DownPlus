@@ -1,0 +1,11 @@
+{
+  "id": "com.downplus.organize",
+  "name": "文件整理",
+  "description": "根据已完成文件的扩展名建议分类，并整理名称中的空格。不会直接移动或重命名文件。",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "DownPlus",
+  "type": "processor",
+  "entry": "index.ts",
+  "permissions": { "network": [] }
+}

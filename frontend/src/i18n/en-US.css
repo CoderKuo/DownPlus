@@ -1,0 +1,43 @@
+/* The task grid reserves less space for short CJK states. Keep the same
+   density in English without clipping longer state names or action labels. */
+:is(:lang(en), :lang(ja), :lang(ko)).task-grid { --state-width: 110px; }
+:is(:lang(en), :lang(ja), :lang(ko)).tasks[data-compact=false] .task-grid {
+  grid-template-columns: var(--check-width) minmax(0, 1.35fr) minmax(148px, 1fr) var(--state-width) minmax(105px, .52fr) 84px;
+}
+:is(:lang(en), :lang(ja), :lang(ko)).tasks[data-compact=true] .task-row > .task-status {
+  white-space: normal; line-height: 1.1; padding-inline: 3px; font-size: 11px;
+}
+:is(:lang(en), :lang(ja), :lang(ko)).tasks[data-compact=true] .task-status::before { display: none; }
+:is(:lang(en), :lang(ja), :lang(ko)).column-header button { line-height: 1.12; }
+:is(:lang(en), :lang(ja), :lang(ko)).column-picker { width: 196px; }
+:is(:lang(en), :lang(ja), :lang(ko)).task-menu { width: 218px; }
+:is(:lang(en), :lang(ja), :lang(ko)).detail-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:is(:lang(en), :lang(ja), :lang(ko)).detail-actions button {
+  height: auto; min-height: 32px; padding-block: 5px;
+  line-height: 1.2; white-space: normal; overflow-wrap: normal;
+}
+:is(:lang(en), :lang(ja), :lang(ko)).setting-row .field { width: 168px; }
+:is(:lang(en), :lang(ja), :lang(ko)).new-task .hash-field { grid-template-columns: 146px minmax(0, 1fr); }
+:is(:lang(en), :lang(ja), :lang(ko)).new-task .start-options label { line-height: 1.15; text-align: center; }
+:is(:lang(en), :lang(ja), :lang(ko)).shell[data-collapsed=false] .sidebar .nav-item { gap: 8px; padding-inline: 9px; }
+:is(:lang(en), :lang(ja), :lang(ko)).theme-switch button { gap: 2px; }
+@container (max-width: 925px) {
+  :is(:lang(en), :lang(ja), :lang(ko)).selection-bar button span { display: none; }
+}
+@container (max-width: 760px) {
+  :is(:lang(en), :lang(ja), :lang(ko)).tasks[data-compact=false] .task-grid {
+    grid-template-columns: var(--check-width) minmax(0, 1fr) minmax(118px, .9fr) var(--state-width) 102px 84px;
+  }
+}
+@container (max-width: 650px) {
+  :is(:lang(en), :lang(ja), :lang(ko)).tasks[data-compact=false] .task-grid {
+    grid-template-columns: var(--check-width) minmax(0, 1.2fr) minmax(120px, 1fr) var(--state-width) 84px;
+  }
+}
+@container (max-width: 525px) {
+  :is(:lang(en), :lang(ja), :lang(ko)).tasks[data-compact=false] .task-grid {
+    grid-template-columns: var(--check-width) minmax(0, 1fr) 58px 86px 84px;
+  }
+  :is(:lang(en), :lang(ja), :lang(ko)).task-row .task-status { white-space: normal; line-height: 1.15; }
+  :is(:lang(en), :lang(ja), :lang(ko)).task-row .task-status::before { display: none; }
+}

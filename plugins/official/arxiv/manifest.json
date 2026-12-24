@@ -1,0 +1,12 @@
+{
+  "id": "com.downplus.arxiv",
+  "name": "arXiv PDF",
+  "description": "将 arXiv 公开论文摘要页转换为同版本 PDF 链接，例如 https://arxiv.org/abs/1706.03762。",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "DownPlus",
+  "type": "resolver",
+  "entry": "index.ts",
+  "matches": ["https://arxiv.org/abs/*"],
+  "permissions": { "network": ["arxiv.org"], "refresh": true }
+}

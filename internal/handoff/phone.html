@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title data-en="Down+ · Phone transfer">Down+ · 手机快传</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin:0; background:#f3f5fa; color:#182238; font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif }
+    main { max-width:490px; margin:0 auto; padding:clamp(24px,7vh,60px) 20px 28px }
+    header { display:flex; align-items:center; justify-content:space-between; gap:10px; font-variant-numeric:tabular-nums }
+    strong { font-size:21px; letter-spacing:-.5px }
+    header svg { width:28px; height:28px; vertical-align:middle; margin-right:8px }
+    strong span { color:#3977fa }
+    h1 { font-size:24px; margin:24px 0 8px }
+    h2 { font-size:16px; margin:0 0 12px }
+    p { font-size:14px; margin:10px 0; overflow-wrap:anywhere }
+    section { margin-top:18px; border-radius:14px; padding:18px; background:white; border:1px solid #8998b333 }
+    input,button { width:100%; font:inherit }
+    button { margin-top:10px; padding:12px; background:#225fe1; color:white; border:0; border-radius:9px; font-weight:600 }
+    button:disabled { opacity:.52 }
+    #safety { color:#92500b }
+    #name { font-weight:600; font-size:17px }
+    #progress { width:100%; margin-top:14px }
+    #result:empty { display:none }
+    @media (prefers-color-scheme:dark) {
+      body { background:#12141a; color:#f0f3fa } section { background:#1e222c } #safety { color:#ffc278 }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><strong><!-- downplus-logo -->Down<span>+</span></strong><time id="clock"></time></header>
+    <h1 data-en="Phone transfer">手机快传</h1>
+    <p id="safety" data-en="Use only on the same trusted LAN. HTTP transfers are not encrypted.">仅限同一可信局域网。HTTP 明文传输，未加密。</p>
+    <p id="status" role="status" data-en="Connecting…">正在连接…</p>
+    <noscript>请启用 JavaScript / Enable JavaScript</noscript>
+    <section id="get" hidden>
+      <h2 data-en="Computer → Phone">电脑 → 手机</h2>
+      <p id="name" dir="auto"></p>
+      <form action="/download" method="post" autocomplete="off">
+        <input type="hidden" id="key" name="key" autocomplete="off">
+        <button id="download" type="submit" data-en="Download file">下载文件</button>
+      </form>
+    </section>
+    <section id="put" hidden>
+      <h2><label for="file" data-en="Phone → Computer">手机 → 电脑</label></h2>
+      <input id="file" type="file">
+      <p data-en="One file, up to 256 MiB. Existing files are never replaced.">限 1 个文件，最大 256 MiB。同名文件不会被覆盖。</p>
+      <button id="upload" disabled type="button" data-en="Send to computer">发送到电脑</button>
+      <progress id="progress" hidden max="100"></progress>
+      <button type="button" id="cancel" hidden data-en="Cancel upload">取消发送</button>
+      <p role="status" id="result"></p>
+    </section>
+  </main>
+  <script>
+    (() => {
+      'use strict'
+      const el = id => document.getElementById(id)
+      const zh = navigator.language.toLowerCase().startsWith('zh')
+      const text = (cn, en) => zh ? cn : en
+      if (!zh) {
+        document.documentElement.lang = 'en'
+        document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset.en })
+      }
+      const status = el('status'), file = el('file'), send = el('upload'), result = el('result'), progress = el('progress')
+      const cancel = el('cancel')
+      let timer, ended = false, activeUpload
+      function end() {
+        ended = true
+        if (activeUpload) activeUpload.abort()
+        file.onchange = send.onclick = cancel.onclick = null
+        clearInterval(timer)
+        el('key').value = el('name').textContent = el('clock').textContent = file.value = ''
+        el('get').hidden = el('put').hidden = true
+        status.textContent = text('连接不可用或二维码已使用，请在电脑上重新开启快传。', 'Connection unavailable or code already used. Start a new transfer on the computer.')
+      }
+      async function connect() {
+        let code = location.hash.slice(1)
+        history.replaceState(null, '', '/')
+        if (!code) return end()
+        const response = await fetch('/pair', {method:'POST', headers:{Authorization:'Bearer ' + code}})
+        code = ''
+        if (!response.ok) return end()
+        const data = await response.json()
+        status.textContent = text('已连接。请保持此页打开，刷新后需重新配对。', 'Connected. Keep this tab open. Reloading requires a new code.')
+        if (data.name) {
+          el('get').hidden = false
+          el('name').textContent = data.name + ' · ' + (data.size / 1048576).toFixed(2) + ' MiB'
+          el('key').value = data.key
+        }
+        el('put').hidden = !data.receive
+        const deadline = Date.now() + data.seconds * 1000
+        function tick() {
+          const left = Math.ceil((deadline - Date.now()) / 1000)
+          if (left <= 0) return end()
+          el('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
+        }
+        timer = setInterval(tick, 1000)
+        tick()
+        file.onchange = () => {
+          const chosen = file.files[0]
+          send.disabled = !chosen || chosen.size > data.max
+          result.textContent = chosen && chosen.size > data.max ? text('文件过大。', 'File too large.') : ''
+        }
+        send.onclick = () => {
+          const chosen = file.files[0]
+          if (ended || activeUpload || !chosen || chosen.size > data.max) return
+          const request = new XMLHttpRequest()
+          activeUpload = request
+          let canceled = false
+          cancel.hidden = false
+          cancel.onclick = () => {
+            canceled = true
+            request.abort()
+          }
+          request.open('POST', '/upload')
+          request.setRequestHeader('Authorization', 'Bearer ' + data.key)
+          request.setRequestHeader('Content-Type', 'application/octet-stream')
+          request.setRequestHeader('X-Handoff-Name', encodeURIComponent(chosen.name))
+          file.disabled = send.disabled = true
+          progress.hidden = false
+          progress.value = 0
+          result.textContent = text('正在发送…', 'Sending…')
+          request.upload.onprogress = e => { if (e.lengthComputable) progress.value = e.loaded / e.total * 100 }
+          request.onloadend = () => {
+            activeUpload = undefined
+            cancel.hidden = true
+            cancel.onclick = null
+            if (ended) return
+            progress.hidden = true
+            if (request.status === 403 || request.status === 410) return end()
+            if (request.status === 201) {
+              file.value = ''
+              result.textContent = text('电脑已保存文件。', 'Saved on the computer.')
+              return
+            }
+            file.disabled = send.disabled = false
+            if (canceled) {
+              result.textContent = text('已取消发送，请在电脑上核对接收状态。', 'Upload canceled. Check the computer for the final status.')
+              return
+            }
+            result.textContent = request.status === 409 ? text('同名文件已存在或已接收文件。', 'File already exists or a file was already received.') :
+              request.status === 400 ? text('文件名不受支持，请重命名。', 'Unsupported file name. Rename the file.') :
+              text('发送失败，请检查连接、会话和接收目录。', 'Send failed. Check the connection, session and destination folder.')
+          }
+          request.send(chosen)
+        }
+      }
+      connect().catch(end)
+    })()
+  </script>
+</body>
+</html>

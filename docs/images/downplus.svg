@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-labelledby="title">
+  <title id="title">DownPlus</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1=".65" x2="1" y2=".35">
+      <stop stop-color="#091b40"/>
+      <stop offset=".5" stop-color="#0e2e70"/>
+      <stop offset="1" stop-color="#144ed3"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="16%" y1="0%" x2="72%" y2="100%">
+      <stop stop-color="#3aabff"/>
+      <stop offset=".5" stop-color="#1961f7"/>
+      <stop offset="1" stop-color="#172bbe"/>
+    </linearGradient>
+    <linearGradient id="signal">
+      <stop stop-color="#3d96ff" stop-opacity="0"/>
+      <stop offset=".43" stop-color="#56abff"/>
+      <stop offset=".8" stop-color="#89ffed"/>
+      <stop offset="1" stop-color="#6ad0ff"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1" fill="#cbefff" opacity=".25"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="220" rx="22"/></clipPath>
+    <path id="route" d="M540 160H697C781 160 777 75 862 75H932C1017 75 1015 145 1093 145H1250"/>
+    <path id="plus" d="M-7 0H7M0-7V7"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="220" fill="url(#sky)"/>
+    <path d="M600 0H1200V220H600Z" fill="url(#grid)"/>
+    <g fill="none" stroke="url(#signal)" stroke-width="1.6">
+      <use xlink:href="#route" y="-60" opacity=".12"/>
+      <use xlink:href="#route" y="-45" opacity=".22"/>
+      <use xlink:href="#route" y="-30" opacity=".35"/>
+      <use xlink:href="#route" y="-15" opacity=".52"/>
+      <use xlink:href="#route" stroke-width="3"/>
+      <use xlink:href="#route" y="15" opacity=".52"/>
+      <use xlink:href="#route" y="30" opacity=".35"/>
+      <use xlink:href="#route" y="45" opacity=".22"/>
+      <use xlink:href="#route" y="60" opacity=".12"/>
+      <path d="M530 58H680C789 58 799 176 905 176C1009 176 1041 44 1156 44H1230" stroke-width="2" opacity=".56"/>
+      <path d="M530 73H680C789 73 799 191 905 191C1009 191 1041 59 1156 59H1230" opacity=".25"/>
+    </g>
+    <g stroke-linecap="round" fill="none">
+      <path d="M674 145H706M865 45H902M1095 160H1150" stroke="#84cfff" stroke-width="5"/>
+      <path d="M866 75H922M1106 115H1125" stroke="#85ffe5" stroke-width="6"/>
+      <path d="M885 105H905M659 58H679M1136 145H1183" stroke="white" stroke-width="4"/>
+      <g stroke="#8effe5" stroke-width="3">
+        <use xlink:href="#plus" x="726" y="38"/>
+        <use xlink:href="#plus" x="1049" y="190"/>
+        <use xlink:href="#plus" x="1166" y="77"/>
+      </g>
+    </g>
+    <circle cx="905" cy="176" r="13" fill="#75ffe0" opacity=".17"/>
+    <circle cx="905" cy="176" r="5" fill="#8affee"/>
+    <g transform="translate(62 46)">
+      <path fill="url(#tile)" d="M64 2C88 2 100 2 109 7.5Q116.5 12 120.5 20C126 30 126 40 126 64S126 98 120.5 108Q116.5 116 109 120.5C100 126 88 126 64 126S28 126 19 120.5Q11.5 116 7.5 108C2 98 2 88 2 64S2 30 7.5 20Q11.5 12 19 7.5C28 2 40 2 64 2Z"/>
+      <path fill="white" d="M32 56V34Q32 22 44 22H64Q68 22 68 26V35Q68 39 64 39H49V56L56 49Q59 46 62 49L68 55Q71 58 68 61L44 85Q40.5 88.5 37 85L13 61Q10 58 13 55L19 49Q22 46 25 49ZM34 104 46 92Q48 90 51 90H64C80 90 91 78 91 63V61Q91 57 95 57H104Q108 57 108 61V63C108 87.3 88.3 107 64 107H35Q31 107 34 104Z"/>
+      <path fill="#6dffd4" d="M89 15H95Q98 15 98 18V27H107Q110 27 110 30V36Q110 39 107 39H98V48Q98 51 95 51H89Q86 51 86 48V39H77Q74 39 74 36V30Q74 27 77 27H86V18Q86 15 89 15Z"/>
+    </g>
+    <text x="218" y="140" font-family="'Segoe UI', Helvetica, sans-serif" font-size="86" font-weight="700" letter-spacing="-4" fill="#fff">Down<tspan fill="#83ffe0">Plus</tspan></text>
+  </g>
+</svg>

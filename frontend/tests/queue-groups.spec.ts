@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test'
+import { base, openApp } from './fixture'
+
+test('queue groups create, filter, bulk membership, reorder and delete without scheduler calls', async ({ page }) => {
+  const second = { ...base, id: 't2', name: 'references.pdf', createdAt: base.createdAt + 1 }
+  const { calls } = await openApp(page, [base, second])
+  await page.getByRole('button', { name: '新建分组' }).click()
+  await page.getByLabel('分组名称').fill('论文资料')
+  await page.getByRole('button', { name: '创建', exact: true }).click()
+  await expect(page.getByRole('button', { name: /论文资料/ })).toBeVisible()
+  await page.getByLabel('全选当前列表').check()
+  await page.getByRole('button', { name: '将所选任务加入：论文资料' }).click()
+  await expect.poll(() => calls.find(([name]) => name === 'SetQueueGroupMembers')).toEqual(['SetQueueGroupMembers', 'group-1', [second.id, base.id], []])
+  await page.getByRole('button', { name: /^论文资料/ }).click()
+  await expect(page.locator('.task-scroller').getByRole('listitem')).toHaveCount(2)
+  await page.getByText('组内顺序', { exact: true }).click()
+  await page.getByRole('button', { name: '下移' }).first().click()
+  await expect.poll(() => calls.find(([method]) => method === 'MoveQueueGroupMember')).toEqual(['MoveQueueGroupMember', 'group-1', second.id, ''])
+  await expect(page.locator('.task-scroller').getByRole('listitem').first()).toContainText(base.name)
+  await page.getByRole('button', { name: '重命名分组' }).click()
+  const inputs = page.getByLabel('分组名称')
+  await inputs.fill('待读文章')
+  await page.getByRole('button', { name: '保存', exact: true }).click()
+  await expect(page.getByRole('button', { name: /待读文章/ })).toBeVisible()
+  await page.getByRole('button', { name: '删除分组' }).click()
+  const confirm = page.getByRole('dialog', { name: '删除分组' })
+  await expect(confirm).toContainText('不删除任务和文件')
+  await confirm.getByRole('button', { name: '删除分组' }).click()
+  await expect(page.getByRole('button', { name: /待读文章/ })).toHaveCount(0)
+  expect(calls.some(([method]) => ['Pause', 'Resume', 'SetPriority', 'SetSpeedLimit'].includes(String(method)))).toBe(false)
+  expect(calls.some(([method]) => method === 'DeleteQueueGroup')).toBe(true)
+})

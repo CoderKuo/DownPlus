@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>DownPlus · 下载管理</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="icon" type="image/svg+xml" href="/downplus.svg">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></symbol>
+  <symbol id="resume" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></symbol>
+  <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5m0 4h.1"/></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></symbol>
+  <symbol id="gauge" viewBox="0 0 24 24"><path d="M4 18a10 10 0 1 1 16 0zM12 14l5-6"/><circle cx="12" cy="14" r="1.5"/></symbol>
+  <symbol id="theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18z"/></symbol>
+  <symbol id="remove" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 7l1 14h10l1-14m-8 4v6m4-6v6"/></symbol>
+</svg>
+<section id="gate">
+  <div class="sleeve">
+    <div class="art">
+      <div class="brand"><img src="/downplus.svg" width="28" height="28" alt="">DownPlus</div>
+      <svg class="trace" viewBox="0 0 355 260" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle fill="currentColor" cx="2" cy="2" r="1"/></pattern>
+          <path id="route" d="M-8 38h52q20 0 39 18l43 43q23 22 46 0l55-55q15-16 33-16h105"/>
+        </defs>
+        <rect fill="url(#grid)" width="355" height="260"/>
+        <g class="ribbon"><use href="#route"/><use href="#route" y="10"/><use href="#route" y="20"/><use href="#route" y="30"/><use href="#route" y="40"/><use href="#route" y="50"/><use href="#route" y="60"/><use href="#route" y="70"/><use href="#route" y="80"/><use href="#route" y="90"/><use href="#route" y="100"/><use href="#route" y="110"/></g>
+        <use class="signal" href="#route" y="60"/><circle cx="149" cy="170" r="5" class="point"/>
+      </svg>
+      <div class="plate">DOWNPLUS <span>/</span> WEB CONSOLE</div>
+    </div>
+    <form id="login" autocomplete="off">
+      <p class="eyebrow">下载服务 · 远程管理</p>
+      <h1>连接至 DownPlus</h1>
+      <p class="address"><span class="dot"></span><b id="origin"></b></p>
+      <label>管理令牌<input type="password" id="token" autocomplete="off" spellcheck="false" required maxlength="64" pattern="[a-fA-F0-9]{64}" placeholder="输入 64 位管理令牌"></label>
+      <p class="help">令牌位于服务端的 access.token 或指定文件中，仅在当前页面内存中使用。</p>
+      <button id="connect" class="primary">连接服务<svg><use href="#arrow"/></svg></button>
+      <p role="alert" id="login-error"></p>
+    </form>
+  </div>
+</section>
+<div id="console" hidden>
+  <aside>
+    <div class="brand"><img src="/downplus.svg" width="28" height="28" alt="">DownPlus</div>
+    <button class="primary" id="new"><svg><use href="#plus"/></svg>新建任务</button>
+    <p class="eyebrow">下载管理</p>
+    <nav aria-label="按状态筛选"></nav>
+    <div class="monitor"><div class="eyebrow">实时下载速度</div><strong id="speed"></strong><svg viewBox="0 0 160 38" preserveAspectRatio="none" aria-hidden="true"><polyline id="curve"/></svg></div>
+    <button id="logout"><svg><use href="#lock"/></svg>断开连接</button>
+  </aside>
+  <main>
+    <header>
+      <div class="endpoint"><span class="dot"></span><span id="endpoint"></span></div>
+      <div class="search"><svg><use href="#search"/></svg><input type="search" id="search-box" placeholder="搜索任务名或 ID" aria-label="搜索任务名或 ID" autocomplete="off"></div>
+      <button id="density" title="切换列表密度" aria-label="切换列表密度"><svg><use href="#list"/></svg></button>
+      <button id="mode" title="切换主题" aria-label="切换主题"><svg><use href="#theme"/></svg></button>
+    </header>
+    <section class="toolbar">
+      <h1 id="title"></h1><span id="count"></span>
+      <div id="bulk" hidden>
+        <button data-bulk="pause">暂停</button><button data-bulk="resume">继续</button><button data-bulk="retry">重试</button><button data-bulk="remove" class="danger">移除</button>
+      </div>
+      <select id="sort" aria-label="任务排序"><option value="createdAt">最新创建</option><option value="name">文件名称</option><option value="speed">下载速度</option><option value="total">文件大小</option></select>
+    </section>
+    <div class="grid labels"><input id="check-all" type="checkbox" aria-label="全选本页"><span>文件名称</span><span>状态</span><span>进度</span><span>下载速度</span><span>剩余</span><span>操作</span></div>
+    <div id="rows"></div>
+    <div id="empty" hidden><svg><use href="#download"/></svg><h2>还没有任务</h2><p>新建任务后，可在这里查看下载进度。</p></div>
+    <div id="pager" hidden><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div>
+    <footer><span id="connection" role="status"></span><span id="activity"></span><span id="mobile-speed"></span><button id="global"><svg><use href="#gauge"/></svg><span id="cap"></span></button></footer>
+  </main>
+</div>
+<dialog id="create" aria-labelledby="create-heading">
+  <form autocomplete="off">
+    <div class="heading"><h2 id="create-heading">新建任务</h2><button data-close type="button" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <label>下载地址<textarea id="links" rows="5" spellcheck="false" placeholder="公网 HTTP(S) 文件直链，每行一个，最多 100 条" required autofocus></textarea></label>
+    <label>文件名<input id="filename" placeholder="自动识别 · 批量任务请留空" maxlength="210"></label>
+    <details><summary>高级选项</summary>
+      <div class="pair"><label>任务限速（KiB/s）<input type="number" id="create-speed" min="0" max="10485760" value="0"></label>
+      <label>最大连接数（0 自动）<input type="number" id="connections" min="0" max="64" value="0" list="connection-options" aria-describedby="connection-hint"></label></div>
+      <datalist id="connection-options"><option value="0"><option value="1"><option value="2"><option value="4"><option value="8"><option value="16"><option value="32"><option value="64"></datalist>
+      <p class="help" id="connection-hint">自动最多 8 路，手动最多 64 路。实际并发取决于剩余大小和服务器支持。</p>
+      <div class="pair"><label>续传策略<select id="create-policy"><option value="smart">智能</option><option value="strict">严格</option><option value="relaxed">宽松</option></select></label>
+      <label>优先级<select id="create-priority"><option value="0">普通</option><option value="1">高</option><option value="-1">低</option></select></label></div>
+      <label>可信 SHA-256<input id="sha256" pattern="[a-fA-F0-9]{64}" placeholder="单任务 · 可选"></label>
+      <label>可信 SHA-512<input id="sha512" pattern="[a-fA-F0-9]{128}" placeholder="单任务 · 可选"></label>
+      <label>计划开始时间（本地时区）<input type="datetime-local" id="start"></label>
+    </details>
+    <p class="help">文件保存到服务端指定的下载目录。任务列表不会展示下载链接。</p>
+    <div class="actions"><button type="button" data-close>取消</button><button class="outline" value="paused" title="创建为已暂停，手动继续后才下载">仅添加</button><button class="primary" id="create-now">开始下载</button></div>
+  </form>
+</dialog>
+<dialog id="details" aria-labelledby="detail-name">
+  <div class="heading"><h2 id="detail-name"></h2><button data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <dl id="detail-list"></dl>
+  <div id="detail-actions"></div>
+</dialog>
+<dialog id="edit" aria-labelledby="edit-heading">
+  <form autocomplete="off">
+    <div class="heading"><h2 id="edit-heading"></h2><button type="button" data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <p id="explain"></p>
+    <label id="speed-field">限速（KiB/s，0 不限速）<input type="number" id="limit" min="0" max="10485760"></label>
+    <label id="connections-field">最大连接数（0 自动）<input type="number" id="change-connections" min="0" max="64" list="connection-options"></label>
+    <label id="url-field">新地址<input type="url" id="url" spellcheck="false" placeholder="公网 HTTP(S) 文件直链"></label>
+    <label id="policy-field">续传策略<select id="policy"><option value="smart">智能</option><option value="strict">严格</option><option value="relaxed">宽松</option></select></label>
+    <label id="priority-field">优先级<select id="priority"><option value="0">普通</option><option value="1">高</option><option value="-1">低</option></select></label>
+    <div class="actions"><button type="button" data-close>取消</button><button id="confirm" class="primary">确定</button></div>
+  </form>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

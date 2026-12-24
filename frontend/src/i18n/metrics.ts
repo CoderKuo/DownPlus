@@ -1,0 +1,18 @@
+export const metricsEnglish = {
+  '区间汇总': 'Period summary', '下载流量': 'Downloaded', '平均速度': 'Average speed',
+  '峰值速度': 'Peak speed', '成功率': 'Success rate', '每日流量': 'Daily downloads',
+  '完成 {0} 次 · 失败 {1} 次': 'Completed: {0} · Failed: {1}',
+  '本地日期': 'Local date', '完成 / 失败': 'Done / Failed',
+  '本机自 {0} 起记录，按本地日期汇总。仅显示有记录的日期。': 'Recording on this device since {0}, by local date. Only days with observations are shown.',
+  '统计口径': 'How these figures are calculated',
+  '流量按收到进度的日期累计，只计每个任务超过此前最高进度的字节。启动时的存量、导入的暂停进度和回退后重复的部分不计入。这不是网卡流量。': 'Bytes are credited on the day progress is reported, only above each task’s previous high. Existing data at startup, imported paused progress and repeated bytes after a rollback are excluded. This is not network usage.',
+  '收到正下载速度时，汇总当天最近 1 秒内仍在下载的任务速度，取所有此类样本的算术平均和最大值。暂停或零速不采样。': 'Each positive download speed update samples the sum of active speeds reported within the last second on that day. Average and peak are the arithmetic mean and maximum of these samples. Paused and zero speeds are excluded.',
+  '成功率 = 完成次数 ÷（完成次数 + 失败次数）。首次完成或进入做种计一次完成；失败后重新开始再失败另计。取消、待处理和等待重试不计。': 'Success rate = completed ÷ (completed + failed). Completing or starting to seed counts once. Another failure after restarting an attempt counts separately. Canceled, needs attention and retry wait states do not count.',
+  '横条以所选时段内的最大单日流量为基准。没有速度样本或结果时显示 —。未运行期间不补记。': 'Bars are relative to the largest daily download in this period. A dash means no speed samples or outcomes. Data is not reconstructed for time spent offline.',
+  '下载统计不可用': 'Statistics unavailable', '统计范围': 'Reporting period', '近 {0} 天': 'Last {0} days',
+  '刷新统计': 'Refresh statistics', '无法读取下载统计，请重试。': 'Could not load statistics. Try again.',
+  '统计未能写入磁盘，正在重试。退出可能丢失最近的记录。': 'Could not save statistics. Retrying now. Quitting may lose recent records.',
+  '这段时间没有下载记录': 'No downloads recorded for this period',
+  '已有进度不会计入新流量。开始或继续下载后，统计将自动更新。': 'Existing progress is excluded. Statistics update automatically when you start or resume a download.',
+  '更新于 {0}': 'Updated {0}',
+}

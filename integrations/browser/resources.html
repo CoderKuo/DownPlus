@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>本页下载链接 · DownPlus</title>
+  <link rel="icon" type="image/png" href="icon-32.png">
+  <link rel="stylesheet" href="confirm.css">
+  <link rel="stylesheet" href="resources.css">
+  <script src="resources.js" type="module"></script>
+</head>
+<body>
+  <header><img src="icon-48.png" width="24" height="24" alt="">DownPlus<span>127.0.0.1:17890</span></header>
+  <main>
+    <section>
+      <h1>本页下载链接</h1>
+      <p>仅列出公网域名直链，跳过带查询参数的链接。大小来自页面标注，不联网探测。</p>
+      <p id="limit" hidden>已达上限：只检查前 2,000 个链接，最多列出 100 项。</p>
+    </section>
+    <section id="filters" aria-label="筛选链接">
+      <select id="type" aria-label="文件类型" disabled><option value="">全部类型</option></select>
+      <select id="size" aria-label="文件大小" disabled>
+        <option value="all">全部大小</option>
+        <option value="small">小于 1 MiB</option>
+        <option value="medium">1 至不足 100 MiB</option>
+        <option value="large">100 MiB 及以上</option>
+        <option value="unknown">大小未知</option>
+      </select>
+    </section>
+    <section id="picker" aria-label="可选链接">
+      <section id="summary">
+        <label><input id="all" type="checkbox" disabled>全选当前结果</label>
+        <output id="count"></output>
+      </section>
+      <ul id="links"></ul>
+      <p id="empty">正在读取链接…</p>
+    </section>
+    <form autocomplete="off">
+      <label for="token">浏览器专用令牌</label>
+      <input id="token" autocomplete="off" type="password" placeholder="64 位十六进制 · 不保存" required pattern="[a-fA-F0-9]{64}" maxlength="64" disabled>
+      <p id="result" role="status">确认后仅发送勾选的链接，不附带来源页面或登录信息。</p>
+      <footer>
+        <output id="selected"></output>
+        <button id="cancel" type="button">取消</button>
+        <button id="send" disabled>确认发送</button>
+      </footer>
+    </form>
+  </main>
+  <template id="item">
+    <li><label>
+      <input type="checkbox">
+      <strong dir="auto"></strong><small></small>
+      <b></b><em></em>
+    </label></li>
+  </template>
+</body>
+</html>

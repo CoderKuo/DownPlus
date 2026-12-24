@@ -1,0 +1,22 @@
+.personal-views, .smart-folders, .personal-timeline { display: flex; align-items: center; flex: none; }
+.personal-views { margin: 0 auto 6px; padding-inline: 22px; width: 100%; max-width: var(--list-width); gap: 7px; font-size: 12px; color: var(--secondary); flex-wrap: wrap; }
+.smart-folders { gap: 1px; border: 1px solid var(--rule); border-radius: 7px; max-width: 100%; }
+.smart-folders :is(.button, .select-trigger), .personal-timeline button { height: 26px; padding-inline: 6px; font-size: 12px; gap: 5px; border-radius: 5px; white-space: nowrap; }
+.smart-folders .select-trigger { max-width: min(28cqi, 240px); }
+.smart-folders[data-active=true] { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.smart-folders[data-active=true] .select-trigger, .personal-timeline button[aria-pressed=true] { background: var(--selected); color: var(--brand); font-weight: 600; }
+.personal-timeline { gap: 3px; padding-left: 7px; }
+.personal-timeline :is(span, svg) { color: var(--muted); margin-right: 3px; }
+.personal-timeline button { position: relative; padding-inline: 9px; }
+.personal-timeline button[aria-pressed=true]::after { content: ''; position: absolute; height: 2px; left: 32%; right: 32%; bottom: 0; background: currentColor; }
+.personal-timeline button:hover, .smart-folders .select-trigger:hover { background: var(--hover); color: var(--brand); }
+.smart-rules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; border-top: 1px solid var(--rule); margin-block: 15px; padding-top: 12px; }
+@container (max-width: 640px) {
+  .personal-views { padding-inline: 14px; gap: 4px; }
+  .personal-timeline span { display: none; }
+  .personal-timeline button { padding-inline: 5px; }
+}
+@container (max-width: 470px) {
+  .personal-timeline { padding-left: 0; gap: 0; }
+  .personal-timeline svg { display: none; }
+}

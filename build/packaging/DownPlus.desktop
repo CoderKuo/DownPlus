@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=DownPlus
+GenericName=Download Manager
+GenericName[zh_CN]=下载管理器
+Comment=Manage downloads and transfers
+Comment[zh_CN]=管理下载和传输任务
+TryExec=/usr/bin/downplus
+Exec=/usr/bin/downplus
+Icon=DownPlus
+Terminal=false
+Categories=Network;FileTransfer;
+StartupNotify=true

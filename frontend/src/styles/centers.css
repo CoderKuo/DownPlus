@@ -1,0 +1,184 @@
+.center-page {
+  --center-width: 1360px;
+  --center-gap: 22px;
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  animation: fade-in .16s ease-out;
+}
+.center-toolbar { border-bottom: 1px solid var(--rule); }
+.center-scroll { min-height: 0; flex: 1; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; }
+/* Keep the scrollport full width. Only the content has side margins: auto
+   block margins would push short tools into the middle of tall windows. */
+.center-page > :not(.center-scroll), .center-scroll > * {
+  width: 100%; max-width: var(--center-width); min-width: 0; margin-inline: auto; flex-shrink: 0;
+}
+.tool-scroll { scrollbar-gutter: stable; }
+@container (min-width: 1400px) {
+  .center-scroll { scrollbar-gutter: stable both-edges; }
+}
+.center-scroll > .center-empty { padding: 16px 20px max(20px, 6vh); }
+.center-empty h2 { font-size: 16px; }
+.center-loading { color: var(--muted); display: flex; gap: 8px; align-items: center; justify-content: center; padding: 32px; }
+.center-page .field { gap: 5px; min-width: 0; }
+.center-page .field :is(input, .select-trigger), .center-page .speed-field { height: 34px; }
+.center-page .field .speed-field :is(input, .select-trigger) { height: 100%; }
+.center-page .button.bg-danger { background-color: var(--danger-solid); }
+.center-error, .center-advice, .cloud-status {
+  padding: 10px var(--center-gap); background: var(--subtle); font-size: 12px; border-bottom: 1px solid var(--rule);
+}
+.center-error { flex: none; color: var(--danger); overflow-wrap: anywhere; max-height: 96px; overflow: auto; user-select: text; }
+.center-error > span { min-width: 0; }
+.center-advice, .cloud-status { display: flex; gap: 8px; align-items: center; color: var(--secondary); }
+.center-advice svg { color: var(--brand); }
+.cloud-status { color: var(--success); }
+.center-confirm { display: flex; max-height: calc(100dvh - 40px); flex-direction: column; }
+.center-confirm .dialog-body { overflow-wrap: anywhere; }
+.center-confirm .confirm-file { white-space: pre-wrap; }
+.center-confirm .confirm-file > div + div { margin-top: 6px; }
+.center-switch {
+  display: block; position: relative; flex: none; width: 34px; height: 20px; border-radius: 12px;
+  background: var(--muted); transition: background .16s;
+}
+.center-switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+  box-shadow: var(--segmented-shadow); background: var(--primary-foreground); transition: transform .16s ease-out;
+}
+.center-switch[aria-checked=true] { background: var(--primary); }
+.center-switch[aria-checked=true]::after { transform: translateX(14px); }
+.center-switch:focus-visible { outline-offset: 2px; }
+.center-switch:enabled:hover { box-shadow: 0 0 0 3px var(--selected); }
+
+/* 设置采用连续分区与固定目录，表单滚动时仍可查看保存状态。 */
+.center-toolbar:has(+ .setting-nav) { border: 0; }
+.setting-nav {
+  display: flex; flex: none; align-items: stretch; gap: clamp(14px, 3cqw, 32px); overflow-x: auto;
+  padding-inline: var(--center-gap); border-bottom: 1px solid var(--line); color: var(--muted);
+}
+.setting-nav button { position: relative; padding-block: 3px 11px; border-bottom: 2px solid transparent; white-space: nowrap; transition: color .15s; }
+.setting-nav [aria-current] { color: var(--brand); font-weight: 600; }
+.setting-nav button:hover { color: var(--brand); }
+.settings-scroll { position: relative; }
+.tool-nav { flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.tool-nav button { display: inline-flex; align-items: center; gap: 5px; }
+/* Drop icons before wrapping. Balance the two rows in narrow workspaces,
+   with natural wrapping still available below the minimum desktop size. */
+.tool-nav:lang(en) { font-size: 12px; }
+@container (width < 1340px) {
+  .tool-nav:lang(en) svg { display: none; }
+}
+@container (width < 1200px) {
+  .tool-nav button { font-size: 12px; padding-block: 5px 8px; }
+  .tool-nav svg { display: none; }
+}
+@container (680px <= width < 1080px) {
+  .tool-nav:lang(en) { display: grid; grid-template-columns: repeat(7, max-content); justify-items: start; }
+}
+@container (680px <= width < 890px) {
+  .tool-nav { display: grid; grid-template-columns: repeat(7, max-content); justify-items: start; }
+}
+.setting-body { padding: 0 var(--center-gap) 32px; }
+.setting-group { padding: 18px 0 6px; }
+.setting-group h2 {
+  display: flex; gap: 8px; align-items: center; padding-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--brand);
+}
+.setting-row, .setting-path { border-bottom: 1px solid var(--rule); padding: 11px 0; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.setting-row h3 { font-weight: 500; overflow-wrap: anywhere; }
+.setting-row p, .setting-status {
+  margin-top: 3px; font-size: 12px; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; white-space: pre-line;
+}
+.setting-row p, .setting-status, .setting-row code { user-select: text; }
+.setting-row code, .setting-row kbd {
+  background: var(--rail); border: 1px solid var(--line); font-size: 12px; padding: 1px 5px; border-radius: 4px;
+  font-variant-numeric: tabular-nums; color: var(--secondary);
+}
+.setting-row kbd { box-shadow: 0 1px 0 var(--line); }
+.setting-row .field { width: 144px; flex: none; }
+.setting-path .button { height: 34px; }
+.setting-bt { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; padding-block: 10px; }
+.setting-status { padding: 10px 0; color: var(--secondary); }
+.setting-body .center-error { border: none; margin-top: 4px; border-radius: 6px; padding-inline: 12px; }
+
+/* 插件、订阅和云目录共用与任务列表一致的桌面行、列距与图标。 */
+.center-caption {
+  display: flex; justify-content: space-between; align-items: center; padding-inline: var(--center-gap); height: 36px;
+  color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--rule);
+}
+.center-item {
+  display: flex; gap: 14px; align-items: flex-start; border-bottom: 1px solid var(--rule);
+  padding: 16px var(--center-gap); overflow-wrap: anywhere; transition: background .15s;
+}
+.center-item:hover { background: var(--subtle); }
+.center-item :is(h2, p) { user-select: text; }
+.center-item h2 { font-weight: 600; font-size: 14px; }
+.center-item .file-icon { width: 36px; height: 36px; }
+.center-badge { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--hover); color: var(--secondary); }
+.center-badge.builtin { background: var(--selected); color: var(--brand); }
+.center-actions { display: flex; align-items: center; flex: none; gap: 8px; }
+.plugin-item .center-actions { min-height: 32px; }
+.center-actions button:has(.lucide-trash-2):hover { color: var(--danger); }
+.plugin-description { color: var(--secondary); margin-top: 4px; }
+.plugin-item summary {
+  display: flex; gap: 3px; align-items: center; cursor: pointer; color: var(--muted);
+  font-size: 12px; width: fit-content; margin-top: 7px; border-radius: 3px;
+}
+.plugin-item summary::-webkit-details-marker { display: none; }
+.plugin-item summary:is(:hover, :focus-visible), .plugin-item details[open] summary { color: var(--brand); }
+.plugin-item summary svg { transition: transform .15s; }
+.plugin-item details[open] summary svg { transform: rotate(90deg); }
+.center-data {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 12px;
+  color: var(--secondary); overflow-wrap: anywhere; user-select: text;
+}
+.center-data dt { color: var(--muted); }
+.plugin-item .center-data { margin-top: 8px; border-left: 2px solid var(--illustration); padding-left: 12px; animation: fade-in .15s; }
+.center-confirm b + .center-data { margin-top: 10px; }
+.subscription-form, .cloud-form { padding: 18px var(--center-gap); border-bottom: 1px solid var(--line); }
+.subscription-form p, .cloud-form p { font-size: 12px; color: var(--muted); margin-top: 9px; }
+.subscription-form .button, .cloud-form .button { height: 34px; }
+.subscription-item { align-items: center; }
+.subscription-url { color: var(--secondary); font-size: 12px; margin-top: 2px; }
+.subscription-state { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.subscription-state .lucide-circle-check { color: var(--success); }
+.subscription-state[data-failed=true] { color: var(--danger); }
+
+.cloud-protocol { height: 32px; min-width: 176px; }
+.cloud-protocol button[aria-pressed=true] { color: var(--brand); font-weight: 600; }
+.cloud-protocol button { padding-inline: 9px; }
+.cloud-form fieldset { display: flex; gap: 12px; flex-wrap: wrap; min-width: 0; align-items: flex-end; }
+.cloud-form .select-trigger { min-width: 118px; }
+.cloud-form .cloud-url { flex: 2 1 264px; }
+.cloud-form .cloud-user { flex: 1 1 140px; }
+.cloud-form .cloud-file { flex: 1 1 65%; }
+.cloud-form .button { min-width: 108px; }
+.cloud-form .cloud-hint { display: flex; gap: 6px; align-items: center; margin-top: 14px; }
+.cloud-hint svg, .cloud-entry > button svg { color: var(--brand); }
+.cloud-form .cloud-hint + p { margin: 3px 0 0 21px; }
+.cloud-entry { padding-block: 9px; align-items: center; font-variant-numeric: tabular-nums; }
+.cloud-entry > button { padding: 6px 0; border-radius: 3px; }
+.cloud-entry > button:hover { color: var(--brand); }
+.cloud-entry .center-actions { justify-content: flex-end; width: 132px; gap: 4px; }
+
+@container (max-width: 760px) {
+  .center-page > * { --center-gap: 14px; }
+  .cloud-form fieldset { gap: 10px; }
+  .cloud-form .cloud-url { flex-basis: 212px; }
+  .cloud-form .cloud-user { flex-basis: 120px; }
+  .cloud-form .select-trigger { min-width: 100px; }
+  .cloud-form .button { min-width: 92px; padding-inline: 12px; }
+  .center-item { gap: 10px; }
+  .center-item .file-icon { width: 32px; height: 32px; }
+}
+@container (max-width: 540px) {
+  .setting-bt { grid-template-columns: 1fr; }
+  .setting-row { gap: 12px; }
+  .center-item .file-icon { display: none; }
+  .plugin-item .center-actions span { display: none; }
+  .subscription-item { flex-wrap: wrap; }
+  .subscription-item > div:first-of-type + div { flex-basis: 100%; }
+  .cloud-form .cloud-user { flex-basis: 55%; }
+}

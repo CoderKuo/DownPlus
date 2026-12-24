@@ -1,0 +1,24 @@
+.connection-setting { display: flex; align-items: center; gap: 7px; color: var(--secondary); font-size: 12px; margin-block: 12px; }
+.connection-setting .select-trigger { min-width: min(132px, 56%); background: var(--background); border: 1px solid var(--control); border-radius: 6px; padding: 5px 8px; margin-left: auto; max-width: 56%; }
+.connection-setting svg, .transfer-check svg { color: var(--brand); }
+.transfer-check, .piece-atlas { font-size: 12px; margin: 16px 0; line-height: 1.6; }
+.transfer-check h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.transfer-check dl, .piece-atlas { font-variant-numeric: tabular-nums; }
+.transfer-check dl { border-block: 1px solid var(--rule); padding-block: 6px; }
+.transfer-check dl > div, .piece-atlas figcaption, .piece-cursor { display: flex; justify-content: space-between; gap: 8px; padding-block: 3px; }
+.transfer-check dt, .piece-atlas figcaption span, .piece-key { color: var(--muted); }
+.transfer-check p { margin-top: 8px; color: var(--secondary); overflow-wrap: anywhere; }
+.piece-atlas { border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+.piece-atlas b { font-weight: 600; }
+.piece-grid { display: grid; gap: 3px; margin: 9px 0; }
+.piece-atlas [data-cell] { display: block; height: 13px; background: var(--line); border-radius: 2px; }
+.piece-atlas [data-cell=s] { background: var(--success); }
+.piece-atlas [data-cell=w] { background: var(--warning); }
+.piece-atlas [data-cell=a] { background: var(--brand); }
+.piece-atlas [data-cell=p] { background: repeating-linear-gradient(-45deg, var(--success) 0 2px,var(--line) 2px 4px); }
+.piece-grid [aria-pressed=true], .piece-grid :focus-visible { outline: 1px solid var(--foreground); outline-offset: 1px; }
+.piece-cursor { color: var(--secondary); user-select: text; overflow-wrap: anywhere; }
+.piece-cursor b { flex: none; color: var(--foreground); }
+.piece-key { display: flex; gap: 4px 11px; flex-wrap: wrap; margin-top: 5px; }
+.piece-key span { display: flex; gap: 4px; align-items: center; }
+.piece-key i[data-cell] { width: 9px; height: 9px; }

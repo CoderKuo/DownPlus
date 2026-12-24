@@ -1,0 +1,16 @@
+/build/bin/
+/frontend/dist/*
+!/frontend/dist/.keep
+node_modules/
+*.tsbuildinfo
+*.test.exe
+*.log
+*.db
+*.db-shm
+*.db-wal
+*.downplus
+/test-results/
+/frontend/test-results/
+/frontend/tests/.results/
+.DS_Store
+Thumbs.db

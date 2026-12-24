@@ -1,0 +1,68 @@
+.dialog-overlay { position: fixed; inset: 0; z-index: 50; background: var(--scrim); animation: fade-in .16s; }
+.dialog {
+  position: fixed;
+  z-index: 51;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, 94vw);
+  border-radius: 9px;
+  background: var(--background);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  animation: dialog-in .17s ease-out;
+}
+@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, -48%) scale(.99); } }
+.dialog[data-wide=true] { width: min(528px, 94vw); }
+.dialog:has(> .control-popup) { overflow: visible; }
+.dialog > form { overflow: hidden; border-radius: inherit; }
+.dialog form { display: flex; flex-direction: column; max-height: calc(100dvh - 40px); }
+.dialog-header { min-height: 56px; padding-inline: 22px 16px; border-bottom: 1px solid var(--rule); }
+.dialog-header h2 { font-size: 16px; font-weight: 600; }
+.dialog-body { overflow-y: auto; min-height: 0; padding: 20px 22px; }
+.dialog-body fieldset { min-width: 0; }
+.dialog-body .description { font-size: 14px; line-height: 1.65; color: var(--secondary); margin-bottom: 14px; }
+.dialog-footer { background: var(--subtle); border-top: 1px solid var(--rule); padding: 14px 22px; }
+.dialog-footer button { min-width: 78px; }
+.dialog-footer .bg-danger { background: var(--danger-solid); }
+.field, .policy-select legend { font-weight: 500; font-size: 13px; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field :is(input, textarea, .select-trigger), .speed-field {
+  width: 100%; height: 36px; border: 1px solid var(--control); border-radius: 6px;
+  font-weight: 400; padding-inline: 10px; transition: border-color .15s, box-shadow .15s;
+}
+.field .select-trigger { color: var(--foreground); background: var(--background); outline: none; }
+.field textarea { height: 74px; padding-block: 6px; line-height: 20px; resize: none; }
+.field [aria-invalid=true]:not(:focus) { border-color: var(--danger); }
+.field .speed-field { padding: 0; align-items: center; font-variant-numeric: tabular-nums; }
+.field .speed-field :is(input, .select-trigger) { height: 100%; box-shadow: none; background: transparent; border: 0; }
+.field .speed-field .select-trigger { width: 86px; flex: none; background: var(--background); color: var(--secondary); }
+.field .speed-field .select-trigger:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.speed-field::before { content: ''; height: 18px; border-left: 1px solid var(--line); order: 1; }
+.speed-field .select-trigger { order: 2; }
+.field .speed-field:has([aria-invalid=true]):not(:focus-within) { border-color: var(--danger); }
+.new-task .field { gap: 5px; }
+.new-task .import-links { gap: 5px; height: 26px; font-size: 12px; margin-right: -6px; padding-inline: 6px; }
+.new-task .hash-field { display: grid; align-items: center; grid-template-columns: 114px minmax(0, 1fr); }
+.new-task .batch-note { color: var(--secondary); background: var(--rail); border-radius: 6px; padding: 10px; font-size: 12px; }
+.new-task .link-summary { color: var(--muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.new-task .link-summary b { color: var(--brand); font-weight: 500; }
+.new-task .link-summary b[data-overflow=true] { color: var(--danger); }
+.advanced { border-top: 1px solid var(--line); padding-top: 12px; color: var(--secondary); font-weight: 500; }
+@media (max-height: 800px) {
+  .dialog[data-wide=true] .dialog-body { padding-block: 14px; }
+  .new-task { gap: 10px; }
+}
+.advanced svg { transition: transform .15s; }
+.advanced:hover { color: var(--brand); }
+.policy-select legend { margin-bottom: 8px; }
+.policy-select label { position: relative; cursor: pointer; height: 29px; }
+.policy-select input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.policy-select label:has(:focus-visible) { outline: 2px solid var(--brand); }
+.policy-select .segmented label:has(input:checked) { color: var(--brand); font-weight: 600; }
+.policy-select p { color: var(--muted); margin-top: 7px; font-size: 12px; }
+.form-error { color: var(--danger); padding: 0 22px 14px; overflow-wrap: anywhere; user-select: text; }
+.confirm-file { background: var(--rail); padding: 12px; border-radius: 6px; overflow-wrap: anywhere; user-select: text; }
+.confirm-file b { font-weight: 600; }
+.confirm-file p { margin-top: 4px; font-size: 12px; }

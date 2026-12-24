@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "DownPlus · 选择下载",
+  "description": "右键发送单个链接或筛选本页公开下载链接，也可点击图标后在 20 秒内选择一个链接。确认后仅发送至本机 DownPlus。",
+  "version": "2.0.0",
+  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "permissions": ["contextMenus", "activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": { "service_worker": "worker.js" },
+  "action": {
+    "default_icon": { "16": "icon-16.png", "32": "icon-32.png" },
+    "default_title": "选择下一次链接点击（20 秒有效，Esc 取消）"
+  },
+  "incognito": "not_allowed",
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://127.0.0.1:17890; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" }
+}

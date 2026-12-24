@@ -1,0 +1,97 @@
+version: '3'
+
+# Native builds only: Inno Setup 6.3+ / Apple Command Line Tools / dpkg-deb.
+# Wails is linked through go.mod; no global Wails CLI or generated bindings needed.
+vars:
+  EXT: '{{if eq OS "windows"}}.exe{{end}}'
+  # Scope the toolchain to each command, even on hosts with GOSUMDB=off.
+  GO_CMD: GOSUMDB=sum.golang.org GOTOOLCHAIN=go1.26.3 go
+  BUILD_FLAGS: -mod=readonly -tags production -trimpath -buildvcs=false
+
+env:
+  MACOSX_DEPLOYMENT_TARGET: '12.0'
+
+tasks:
+  default:
+    cmds: [task --list]
+
+  deps:
+    desc: 获取锁定的 Go 和前端依赖
+    cmds:
+      - '{{.GO_CMD}} mod download'
+      - pnpm --dir frontend install --frozen-lockfile
+
+  dev:
+    desc: 构建嵌入资源并运行桌面开发版
+    cmds:
+      - task: frontend
+      - '{{.GO_CMD}} run -mod=readonly ./cmd/desktop'
+
+  dev:web:
+    desc: 启动本地 Vite 开发服务器
+    cmds: [pnpm --dir frontend dev]
+
+  frontend:
+    desc: 检查 TypeScript 并生成嵌入资源
+    cmds: [pnpm --dir frontend build]
+
+  test:go:
+    desc: 运行 Go 测试
+    cmds:
+      - '{{.GO_CMD}} test -mod=readonly ./...'
+
+  test:web:
+    desc: 运行前端单元测试
+    cmds: [pnpm --dir frontend test]
+
+  test:e2e:
+    desc: 在本地 Chromium 中运行 Playwright（需预装浏览器）
+    cmds: [pnpm --dir frontend test:e2e]
+
+  test:
+    desc: 运行 Go 和前端单元测试
+    cmds:
+      - task: test:go
+      - task: test:web
+
+  lint:
+    desc: Go 静态检查和 TypeScript 严格类型检查
+    cmds:
+      - '{{.GO_CMD}} vet -mod=readonly ./...'
+      - pnpm --dir frontend exec tsc --noEmit
+
+  lint:strict:
+    desc: 扩展代码检查（另需 golangci-lint、Biome）
+    cmds:
+      - golangci-lint run ./...
+      - biome check frontend/src
+
+  build:
+    desc: 生成当前平台的桌面端、守护进程和命令行工具
+    env: &native
+      CGO_ENABLED: '{{if eq OS "windows"}}0{{else}}1{{end}}'
+      GOOS: '{{OS}}'
+      GOARCH: '{{ARCH}}'
+      DOWNPLUS_VERSION:
+        sh: node -p "require('./frontend/package.json').version"
+      DOWNPLUS_ARCH: '{{ARCH}}'
+    cmds:
+      - task: frontend
+      - node -e "require('node:fs').mkdirSync('build/bin/v'+process.env.DOWNPLUS_VERSION+'/{{OS}}-{{ARCH}}/native', {recursive:true})"
+      - cmd: 'python -B build/packaging/windows_tray.py --arch {{ARCH}} --native'
+        platforms: [windows]
+      - cmd: '{{.GO_CMD}} build {{.BUILD_FLAGS}} -ldflags="-s -w -X downplus/internal/update.Version=$DOWNPLUS_VERSION" -o build/bin/v$DOWNPLUS_VERSION/{{OS}}-{{ARCH}}/native/DownPlus ./cmd/desktop'
+        platforms: [linux, darwin]
+      - '{{.GO_CMD}} build {{.BUILD_FLAGS}} -ldflags="-s -w" -o build/bin/v$DOWNPLUS_VERSION/{{OS}}-{{ARCH}}/native/downplus-daemon{{.EXT}} ./cmd/daemon'
+      - '{{.GO_CMD}} build {{.BUILD_FLAGS}} -ldflags="-s -w" -o build/bin/v$DOWNPLUS_VERSION/{{OS}}-{{ARCH}}/native/downplus-cli{{.EXT}} ./cmd/cli'
+
+  package:
+    desc: 生成本机开发安装包和 SHA-256 文件，不安装、不签发、不发布
+    platforms: [windows, darwin, linux]
+    env: *native
+    cmds:
+      - task: build
+      - cmd: powershell.exe -NoProfile -NonInteractive -File build/packaging/windows.ps1
+        platforms: [windows]
+      - cmd: bash build/packaging/unix.sh
+        platforms: [linux, darwin]

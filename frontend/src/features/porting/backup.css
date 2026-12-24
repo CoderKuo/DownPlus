@@ -1,0 +1,12 @@
+.backup-policy, .backup-timeline, .backup-actions, .backup-option, .backup-timeline p {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.backup-policy, .backup-timeline { margin-top: 12px; gap: 10px 22px; color: var(--secondary); font-size: 12px; }
+.backup-policy > div { display: grid; grid-template-columns: auto minmax(110px, 1fr); align-items: center; gap: 9px; flex: 1 0 190px; }
+.backup-timeline { border-top: 1px solid var(--rule); padding-top: 12px; font-variant-numeric: tabular-nums; }
+.backup-timeline p { color: var(--muted); }
+.backup-timeline span { color: var(--foreground); }
+.backup-file { display: block; margin-top: 4px; overflow-wrap: anywhere; user-select: text; }
+.backup-actions { justify-content: flex-end; margin-top: 12px; }
+.backup-option { justify-content: space-between; flex-wrap: nowrap; margin-top: 12px; }
+.backup-option span { white-space: normal; }

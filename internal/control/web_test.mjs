@@ -1,0 +1,143 @@
+import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { strict as assert } from 'node:assert'
+const require = createRequire(import.meta.url)
+const { chromium, expect } = require('../../frontend/node_modules/@playwright/test')
+const [origin, profile] = process.argv.slice(2)
+const token = readFileSync(0, 'utf8')
+const root = resolve('../../integrations/browser')
+const context = await chromium.launchPersistentContext(profile, {
+  executablePath:chromium.executablePath(), headless:true,
+  args:[`--disable-extensions-except=${root}`,`--load-extension=${root}`],
+  reducedMotion:'reduce', locale:'zh-CN', viewport:{width:1180,height:760},
+})
+context.setDefaultTimeout(6000)
+const errors = []
+const page = context.pages()[0] ?? await context.newPage()
+page.on('pageerror', err => errors.push(err.message))
+const get = selector => page.locator(selector)
+const button = (name,target=page) => target.getByRole('button',{name,exact:true})
+const row = name => get('.row').filter({hasText:name})
+const [admin, extToken] = token.split('\n')
+let sends = 0
+try {
+  await context.route('**/*', async route => {
+    const request = route.request()
+    if (request.url().startsWith(origin+'/') || request.url().startsWith('chrome-extension://')) return route.continue()
+    if (request.url() === 'http://127.0.0.1:17890/api/browser') {
+      const headers = request.headers()
+      if (request.method()==='POST' && !headers.cookie && !headers.referer && headers.authorization === 'Bearer '+extToken &&
+          request.postDataJSON()?.url === 'https://example.org/a.zip?signature=hidden') sends++
+      const response = await route.fetch({url:origin+'/api/browser', maxRedirects:0})
+      return route.fulfill({response})
+    }
+    return route.abort()
+  })
+  await page.goto(origin)
+  await expect(get('#login')).toBeVisible()
+  await get('#token').fill('0'.repeat(64))
+  await get('#connect').click()
+  await expect(get('#login-error')).toContainText('无效')
+  await get('#token').fill(admin)
+  await get('#connect').click()
+  await expect(get('#empty')).toBeVisible()
+  assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0])
+  await get('#new').click()
+  await get('#links').fill('http://files.example.org/alpha.iso?sig=private\nhttp://files.example.org/beta.zip')
+  await get('#create summary').click()
+  const connections = get('#connections')
+  await expect(connections).toHaveValue('0')
+  await expect(connections).toHaveAccessibleDescription(/自动最多 8 路.*手动最多 64 路/)
+  await connections.fill('65')
+  assert.equal(await connections.evaluate(el => el.validity.rangeOverflow), true)
+  for (const n of ['16','32','64']) {
+    await expect(get(`#connection-options option[value="${n}"]`)).toHaveCount(1)
+    await connections.fill(n)
+    assert.equal(await connections.evaluate(el => el.validity.valid), true)
+  }
+  await button('仅添加').click()
+  await expect(get('.row')).toHaveCount(2)
+  await expect(row('alpha.iso')).toContainText('已暂停')
+  assert.equal((await page.locator('body').innerText()).includes('private'),false)
+  await get('#search-box').fill('alpha')
+  await expect(get('.row')).toHaveCount(1)
+  await get('#search-box').clear()
+  await button('alpha.iso').click()
+  await expect(get('#detail-list')).toContainText('0 / 64')
+  await button('调整连接数').click()
+  await expect(get('#change-connections')).toHaveValue('64')
+  await get('#change-connections').fill('16')
+  await get('#confirm').click()
+  await expect(get('#detail-list')).toContainText('0 / 16')
+  await button('任务限速').click()
+  await get('#limit').fill('8')
+  await get('#confirm').click()
+  await expect(get('#detail-list')).toContainText('8.0 KiB/s')
+  await button('关闭',get('#details')).click()
+  await get('#global').click()
+  await get('#limit').fill('256')
+  await get('#confirm').click()
+  await expect(get('#cap')).toContainText('256.0 KiB/s')
+  await get('#check-all').check()
+  await button('继续',get('#bulk')).click()
+  await expect(get('.row[data-group=done]')).toHaveCount(2)
+  await get('#new').click()
+  await get('#links').fill('http://files.example.org/retry.zip\nhttp://files.example.org/slow.zip')
+  await button('开始下载').click()
+  await expect(row('retry.zip')).toContainText('待处理')
+  await button('重试',row('retry.zip')).click()
+  await expect(row('retry.zip')).toContainText('已完成')
+  await button('暂停',row('slow.zip')).click()
+  await expect(row('slow.zip')).toContainText('已暂停')
+  await get('#mode').click(); await get('#density').click()
+  await page.setViewportSize({width:375,height:710})
+  await get('#filter-pause').click()
+  await expect(get('.row')).toHaveCount(1)
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), true)
+  await button('详情与操作',row('slow.zip')).click()
+  await button('移除记录').click()
+  await button('确认移除').click()
+  await expect(get('.row')).toHaveCount(0)
+  await get('#filter-list').click()
+  await expect(get('.row')).toHaveCount(3)
+  await get('#logout').click()
+  await expect(get('#login')).toBeVisible()
+  assert.equal(await get('#token').inputValue(),'')
+  assert.equal(errors.length,0,errors.join(';'))
+  console.log('Web: login, NDJSON, batch, search, limits, resume, retry, pause, mobile, removal and logout passed')
+
+  // Exercise the installed MV3 worker and extension page with an isolated request
+  // interceptor. No real daemon on the default port or personal profile is used.
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker')
+  const popupPromise = context.waitForEvent('page', {predicate:p=>p.url().startsWith('chrome-extension://')})
+  await worker.evaluate(() => showConfirmation('https://example.org/a.zip?signature=hidden#fragment'))
+  const popup = await popupPromise
+  await expect(popup.locator('#host')).toHaveText('https://example.org')
+  assert.equal((await popup.locator('body').innerText()).includes('signature'),false)
+  assert.equal(sends,0)
+  await popup.locator('#token').fill(extToken)
+  await popup.locator('#send').click()
+  await expect(popup.locator('#result')).toContainText('已提交')
+  assert.equal(sends,1)
+  await popup.close()
+  // Verify the actual one-click handler with trusted browser clicks, including
+  // cancellation and absence of blanket interception before and after arming.
+  const choose = await worker.evaluate(()=>chooseNext.toString())
+  await page.setContent('<a href="https://example.org/file.zip">Download</a>')
+  await page.evaluate(() => {
+    window.clickCount=0
+    document.addEventListener('click', e=>{window.clickCount++; e.preventDefault()})
+  })
+  const arm = () => page.evaluate(`window.chosen = (${choose})(); void 0`)
+  await page.locator('a').click()
+  await arm()
+  await page.keyboard.press('Escape')
+  assert.equal(await page.evaluate(()=>window.chosen),'')
+  await arm()
+  await page.locator('a').click()
+  assert.equal(await page.evaluate(()=>window.chosen),'https://example.org/file.zip')
+  await page.locator('a').click()
+  assert.equal(await page.evaluate(()=>window.clickCount),2)
+  console.log('MV3: installed worker, one-shot confirmation, loopback request interception and trusted click selection passed')
+} finally { await context.close() }

@@ -1,0 +1,30 @@
+//go:build windows
+
+package edge
+
+import (
+	"unsafe"
+
+	wv "github.com/wailsapp/wails/v3/internal/webview2/pkg/webview2"
+)
+
+// Called only from Chromium.Show/Hide on the controller's apartment. Ask the
+// runtime to discard caches, not the page: forms, listeners and pending input
+// must survive. A runtime without ICoreWebView2_19 still uses PutIsVisible.
+func (e *Chromium) memoryTarget(hidden bool) {
+	if e.webview == nil || e.shuttingDown {
+		return
+	}
+	// edge and webview2 describe the same COM interface. The base pointer is
+	// borrowed, while the QueryInterface result owns one reference.
+	view := (*wv.ICoreWebView2)(unsafe.Pointer(e.webview)).GetICoreWebView2_19()
+	if view == nil {
+		return
+	}
+	defer view.Vtbl.Release.Call(uintptr(unsafe.Pointer(view)))
+	var level wv.COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL = wv.COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+	if hidden {
+		level = wv.COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+	}
+	_ = view.PutMemoryUsageTargetLevel(level)
+}

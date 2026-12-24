@@ -1,0 +1,75 @@
+.automation {
+  container: auto-rules / inline-size;
+  padding: 16px var(--center-gap, 22px) 32px;
+  font-variant-numeric: tabular-nums;
+}
+.automation nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.automation nav button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 6px; color: var(--secondary); }
+.automation nav button:hover { background: var(--hover); }
+.automation nav [aria-pressed=true], .automation-order [data-highlight=true] { color: var(--brand); }
+.automation nav button[aria-pressed=true] { background: var(--selected); font-weight: 600; }
+.automation nav button:last-child { margin-left: auto; }
+.automation-bar, .automation-week figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.automation-bar { padding-block: 18px 16px; }
+.automation strong, .automation-presets strong { font-weight: 600; }
+.automation-order { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.automation-order svg { color: var(--muted); }
+.automation-hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.automation-bar p { margin-top: 5px; }
+.automation-empty { background: var(--subtle); padding: 36px 20px; border: 1px dashed var(--control); border-radius: 8px; text-align: center; }
+.automation-empty svg { margin: 0 auto 10px; color: var(--brand); }
+.automation-empty p { margin-top: 5px; color: var(--muted); font-size: 12px; }
+.automation ol { padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.automation-line { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; padding: 13px 4px; gap: 12px; border-bottom: 1px solid var(--rule); }
+.automation-line:not(:last-child)::before { content: ''; position: absolute; left: 18px; top: 50%; height: 100%; border-left: 1px dashed var(--control); }
+.automation-rank { position: relative; text-align: center; background: var(--selected); color: var(--brand); font: 600 12px/26px 'Cascadia Mono', Consolas, monospace; border-radius: 5px; }
+.automation-line[data-enabled=false] .automation-rank { color: var(--muted); background: var(--rail); }
+.automation-line[data-enabled=false] h3 { color: var(--muted); }
+.automation-detail { min-width: 0; overflow-wrap: anywhere; user-select: text; }
+.automation-detail h3 { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; font-weight: 600; }
+.automation-detail small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.automation-detail .automation-live { color: var(--success); font-weight: 600; }
+.automation-summary { display: flex; gap: 4px 14px; flex-wrap: wrap; margin-top: 4px; color: var(--secondary); font-size: 12px; }
+.automation-summary > span { min-width: 0; display: inline-flex; align-items: center; gap: 4px; }
+.automation-summary svg, .automation-conditions { color: var(--muted); }
+.automation-controls { display: flex; align-items: center; gap: 2px; }
+.automation-controls .center-switch { margin-right: 7px; }
+.automation-controls button:last-child:hover { color: var(--danger); }
+.automation-editor .dialog-footer .center-switch { min-width: 34px; }
+.automation-fields, .automation-preview { display: flex; flex-direction: column; gap: 13px; min-width: 0; }
+.automation-editor .field, .automation .field { min-width: 0; gap: 5px; }
+.automation-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.automation-presets { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 13px; }
+.automation-presets strong { margin-right: auto; }
+.automation-presets button { font-size: 12px; }
+.automation-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.automation-days button { padding-block: 7px; border-radius: 5px; border: 1px solid var(--line); color: var(--secondary); }
+.automation-days button[aria-pressed=true] { background: var(--selected); border-color: var(--sketch); color: var(--brand); font-weight: 600; }
+.automation-next { margin-top: -6px; font-size: 12px; color: var(--brand); }
+.automation-week { margin-bottom: 16px; padding: 14px 16px 16px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--rule); }
+.automation-week figcaption { flex-wrap: wrap; }
+.automation-week figcaption > span { color: var(--muted); font-size: 12px; }
+.automation-week strong { margin-inline-start: 4px; color: var(--brand); }
+.automation-graph { color: var(--muted); font-size: 11px; margin: 10px 7px 0 0; }
+.automation-hours { margin: 0 -6px 4px 30px; display: flex; justify-content: space-between; }
+.automation-day { display: grid; grid-template-columns: 36px 1fr; align-items: center; }
+.automation-day > div { position: relative; isolation: isolate; height: 8px; border-radius: 2px; overflow: hidden; background: var(--hover); }
+.automation-day > div::after { content: ''; position: absolute; inset: 0; z-index: 65; background: repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--background) calc(25% - 1px) 25%); pointer-events: none; }
+.automation-day i { position: absolute; inset-block: 0; background: var(--sketch); }
+.automation-day i[data-active=true] { background: var(--brand); }
+.automation-preview { padding-top: 18px; }
+.automation-preview summary { cursor: pointer; display: inline-flex; gap: 4px; align-items: center; color: var(--brand); }
+.automation-preview summary::-webkit-details-marker { display: none; }
+.automation-preview details[open] summary { margin-bottom: 10px; }
+.automation-preview details[open] summary svg { transform: rotate(90deg); }
+.automation-result { padding: 14px; background: var(--selected-row); border-left: 3px solid var(--brand); margin-block: 4px 14px; user-select: text; overflow-wrap: anywhere; }
+@container auto-rules (max-width: 490px) {
+  .automation nav button:last-child { margin-left: 0; }
+  .automation-bar { align-items: flex-start; flex-direction: column; }
+  .automation-line { grid-template-columns: 28px minmax(0, 1fr); gap: 7px 12px; }
+  .automation-controls { grid-column: 2; }
+  .automation-preview .automation-pair { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .automation-result, .automation-graph, .automation-empty { animation: fade-in .16s ease-out; }
+}

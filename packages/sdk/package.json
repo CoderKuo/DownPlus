@@ -1,0 +1,10 @@
+{
+  "name": "@downplus/sdk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "types": "./index.ts",
+  "scripts": { "test": "tsc --noEmit -p tsconfig.json" },
+  "devDependencies": { "typescript": "5.9.3" }
+}
