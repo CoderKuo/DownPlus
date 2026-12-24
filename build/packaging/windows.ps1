@@ -28,5 +28,16 @@ if ($version.Contains('-dev.')) { $defines += '/DDownPlusDev=1' }
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
 $name = "DownPlus-$version-windows-$arch.exe"
 $package = Join-Path $dest $name
-$sha256 = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
-Set-Content -LiteralPath "$package.sha256" -Value "$sha256  $name" -Encoding Ascii
+# Windows PowerShell launched from a pwsh runner may not have Get-FileHash.
+$hash = [System.Security.Cryptography.SHA256]::Create()
+try {
+    $stream = [System.IO.File]::OpenRead($package)
+    try {
+        $sha256 = [System.BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+    } finally {
+        $stream.Dispose()
+    }
+} finally {
+    $hash.Dispose()
+}
+[System.IO.File]::WriteAllText("$package.sha256", "$sha256  $name`n", [System.Text.Encoding]::ASCII)

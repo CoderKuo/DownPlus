@@ -45,7 +45,8 @@ func TestPortingWatchStableReviewRestart(t *testing.T) {
 	if s := scan(); s.Waiting != 1 || len(s.Pending) > 0 {
 		t.Fatal(s)
 	}
-	text := "\ufeff# a list\r\nhttps://127.0.0.1/a?sig=private\r\nhttps://127.0.0.1/b\nhttps://127.0.0.1/b\n"
+	const queryValue = "watch-query-marker-73ad"
+	text := "\ufeff# a list\r\nhttps://127.0.0.1/a?sig=" + queryValue + "\r\nhttps://127.0.0.1/b\nhttps://127.0.0.1/b\n"
 	write(path, text)
 	write(filepath.Join(folder, "copy.txt"), text)
 	write(filepath.Join(folder, "ignored.txt.part"), text)
@@ -61,7 +62,11 @@ func TestPortingWatchStableReviewRestart(t *testing.T) {
 	if len(s.Pending) != 1 || s.Invalid != 1 || s.Pending[0].Count != 2 || s.Pending[0].Kind != "txt" {
 		t.Fatal(s)
 	}
-	if raw, _ := json.Marshal(s); bytes.Contains(raw, []byte("private")) {
+	raw, err := json.Marshal(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(raw, []byte(queryValue)) {
 		t.Fatal("query in preview")
 	}
 	id := s.Pending[0].ID

@@ -3,6 +3,7 @@
 !go.sum
 !cmd/daemon/*.go
 !cmd/cli/*.go
+!internal/aftercare/*.go
 !internal/brand/*.go
 !internal/brand/*.svg
 !internal/control/*.go

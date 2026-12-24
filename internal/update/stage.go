@@ -102,6 +102,10 @@ func (m manifest) copyVerified(ctx context.Context, dst io.Writer, src io.Reader
 			return err
 		}
 		n, err := limited.Read(buf)
+		// Cancellation can race with the final read, which may still return EOF.
+		if cancelErr := ctx.Err(); cancelErr != nil {
+			return cancelErr
+		}
 		total += int64(n)
 		if total > m.Size {
 			return errIntegrity

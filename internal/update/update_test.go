@@ -180,6 +180,25 @@ func TestTransportLimits(t *testing.T) {
 	}
 }
 
+type cancelAtEOF struct{ cancel context.CancelFunc }
+
+func (r cancelAtEOF) Read(p []byte) (int, error) {
+	r.cancel()
+	return copy(p, payload[:3]), io.EOF
+}
+
+func TestCopyVerifiedCancellationAtEOF(t *testing.T) {
+	m, _, _ := fixture(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	if err := m.copyVerified(ctx, io.Discard, cancelAtEOF{cancel}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled final read: %v", err)
+	}
+	if err := m.copyVerified(t.Context(), io.Discard, strings.NewReader(payload[:3])); !errors.Is(err, errIntegrity) {
+		t.Fatalf("truncated response without cancellation: %v", err)
+	}
+}
+
 func TestCancelStageKeepsPriorInstaller(t *testing.T) {
 	m, key, priv := fixture(t)
 	proof := sign(t, m, priv)

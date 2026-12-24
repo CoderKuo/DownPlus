@@ -138,6 +138,13 @@ jobs:
             if (!fs.lstatSync(file).isFile()) throw Error(`Invalid artifact: ${file}`);
           }
           fs.appendFileSync(GITHUB_OUTPUT, `version=${version}\ninstaller=${installer}\n`);
+      - name: Use a physical temporary directory for macOS tests
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          # macOS aliases /var to /private/var. File operations reject symlink ancestors.
+          test_tmp=$(cd "$RUNNER_TEMP" && pwd -P)
+          printf 'TMPDIR=%s\n' "$test_tmp" >> "$GITHUB_ENV"
       - run: task test:go
       - name: Static checks and web tests
         if: matrix.target == 'linux-amd64'
